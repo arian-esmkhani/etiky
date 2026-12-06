@@ -1,0 +1,252 @@
+import { useCallback, useState } from "react";
+import { productService } from "../service/product-service";
+import { ApiError } from "../types/api-type";
+import { ProductDto } from "../types/data-type";
+
+export const useProduct = () => {
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const createProduct = useCallback(async (data: FormData): Promise<{ message: string } | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.CreateProduct(data);
+        } catch (err) {
+            const error = err as ApiError;
+            let errorMessage = '';
+            switch (error.type) {
+                case 'VALIDATION_ERROR':
+                    errorMessage = 'اطلاعات وارد شده معتبر نیست';
+                    break;
+                case 'RATE_LIMIT_EXCEEDED':
+                    errorMessage = 'تعداد درخواست‌های شما بیش از حد مجاز است، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'INTERNAL_SERVER_ERROR':
+                    errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                default:
+                    errorMessage = 'خطا در ایجاد محصول';
+            }
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const updateProduct = useCallback(async (id: number, data: FormData): Promise<{ message: string } | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.UpdateProduct(id, data);
+        } catch (err) {
+            const error = err as ApiError;
+            let errorMessage = '';
+            switch (error.type) {
+                case 'VALIDATION_ERROR':
+                    errorMessage = 'اطلاعات وارد شده معتبر نیست';
+                    break;
+                case 'RATE_LIMIT_EXCEEDED':
+                    errorMessage = 'تعداد درخواست‌های شما بیش از حد مجاز است، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'INTERNAL_SERVER_ERROR':
+                    errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                default:
+                    errorMessage = 'خطا در ویرایش محصول';
+            }
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const softDeleteProduct = useCallback(async (id: number): Promise<{ message: string } | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.SoftDeleteProduct(id);
+        } catch (err) {
+            const error = err as ApiError;
+            let errorMessage = '';
+            switch (error.type) {
+                case 'VALIDATION_ERROR':
+                    errorMessage = 'شناسه محصول معتبر نیست';
+                    break;
+                case 'RATE_LIMIT_EXCEEDED':
+                    errorMessage = 'تعداد درخواست‌های شما بیش از حد مجاز است، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'INTERNAL_SERVER_ERROR':
+                    errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                default:
+                    errorMessage = 'خطا در حذف محصول';
+            }
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const hardDeleteProduct = useCallback(async (id: number): Promise<{ message: string } | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.HardDeleteProduct(id);
+        } catch (err) {
+            const error = err as ApiError;
+            let errorMessage = '';
+            switch (error.type) {
+                case 'VALIDATION_ERROR':
+                    errorMessage = 'شناسه محصول معتبر نیست';
+                    break;
+                case 'RATE_LIMIT_EXCEEDED':
+                    errorMessage = 'تعداد درخواست‌های شما بیش از حد مجاز است، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'INTERNAL_SERVER_ERROR':
+                    errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                default:
+                    errorMessage = 'خطا در حذف دائمی محصول';
+            }
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const restoreProduct = useCallback(async (id: number): Promise<{ message: string } | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.RestoreProduct(id);
+        } catch (err) {
+            const error = err as ApiError;
+            let errorMessage = '';
+            switch (error.type) {
+                case 'VALIDATION_ERROR':
+                    errorMessage = 'شناسه محصول معتبر نیست';
+                    break;
+                case 'RATE_LIMIT_EXCEEDED':
+                    errorMessage = 'تعداد درخواست‌های شما بیش از حد مجاز است، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'INTERNAL_SERVER_ERROR':
+                    errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                default:
+                    errorMessage = 'خطا در بازیابی محصول';
+            }
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const addProductImages = useCallback(async (id: number, data: FormData): Promise<{ message: string } | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.AddProductImages(id, data);
+        } catch (err) {
+            const error = err as ApiError;
+            let errorMessage = '';
+            switch (error.type) {
+                case 'VALIDATION_ERROR':
+                    errorMessage = 'اطلاعات تصاویر معتبر نیست';
+                    break;
+                case 'RATE_LIMIT_EXCEEDED':
+                    errorMessage = 'تعداد درخواست‌های شما بیش از حد مجاز است، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'INTERNAL_SERVER_ERROR':
+                    errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                default:
+                    errorMessage = 'خطا در افزودن تصاویر محصول';
+            }
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const removeProductImages = useCallback(async (id: number, imagePaths: string[]): Promise<{ message: string } | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.RemoveProductImages(id, imagePaths);
+        } catch (err) {
+            const error = err as ApiError;
+            let errorMessage = '';
+            switch (error.type) {
+                case 'VALIDATION_ERROR':
+                    errorMessage = 'اطلاعات تصاویر معتبر نیست';
+                    break;
+                case 'RATE_LIMIT_EXCEEDED':
+                    errorMessage = 'تعداد درخواست‌های شما بیش از حد مجاز است، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'INTERNAL_SERVER_ERROR':
+                    errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'NOT_FOUND':
+                    errorMessage = 'محصول مورد نظر یافت نشد';
+                    break;
+                default:
+                    errorMessage = 'خطا در حذف تصاویر محصول';
+            }
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const getProductByID = useCallback(async (id: number): Promise<ProductDto | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.GetProductByID(id);
+        } catch (err) {
+            const error = err as ApiError;
+            let errorMessage = '';
+            switch (error.type) {
+                case 'VALIDATION_ERROR':
+                    errorMessage = 'شناسه محصول معتبر نیست';
+                    break;
+                case 'NOT_FOUND':
+                    errorMessage = 'محصول مورد نظر یافت نشد';
+                    break;
+                case 'RATE_LIMIT_EXCEEDED':
+                    errorMessage = 'تعداد درخواست‌های شما بیش از حد مجاز است، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'INTERNAL_SERVER_ERROR':
+                    errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                default:
+                    errorMessage = 'خطا در دریافت محصول';
+            }
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    return {
+        loading,
+        error,
+        createProduct,
+        updateProduct,
+        softDeleteProduct,
+        hardDeleteProduct,
+        restoreProduct,
+        addProductImages,
+        removeProductImages,
+        getProductByID,
+    };
+};
