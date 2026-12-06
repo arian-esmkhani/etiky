@@ -1,0 +1,154 @@
+'use client'
+
+import { useState } from "react";
+import { useProduct } from "@/app/hooks/use-product";
+import { ProductDto } from "@/app/types/data-type";
+import { useToast } from "@/app/ui/toast";
+import { ProductSearch } from "@/app/components/admin/product-search";
+import { ProductDetails } from "@/app/components/admin/product-details";
+import { ProductForm } from "@/app/components/admin/product-form";
+import { ProductGallery } from "@/app/components/admin/product-gallery";
+import {
+    buildProductFormData,
+    ProductFormValues,
+    productToFormValues,
+} from "@/app/lib/product-form-data";
+
+type Mode = 'idle' | 'view' | 'create' | 'edit';
+
+export default function AdminProductPage() {
+    const {
+        loading,
+        getProductByID,
+        createProduct,
+        updateProduct,
+        hardDeleteProduct,
+        addProductImages,
+        removeProductImages,
+    } = useProduct();
+    const toast = useToast();
+    const [mode, setMode] = useState<Mode>('idle');
+    const [product, setProduct] = useState<ProductDto | null>(null);
+
+    // Runs a hook action and shows its error message as a toast
+    const run = async <T,>(action: () => Promise<T>): Promise<T | null> => {
+        try {
+            return await action();
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "خطای نامشخص");
+            return null;
+        }
+    };
+
+    const loadProduct = async (id: number) => {
+        const data = await run(() => getProductByID(id));
+        if (data) {
+            setProduct(data);
+            setMode('view');
+        }
+        return data;
+    };
+
+    const handleCreate = async (values: ProductFormValues, image: File | null, gallery: File[]) => {
+        const res = await run(() => createProduct(buildProductFormData(values, image, gallery)));
+        if (res) {
+            toast.success("محصول با موفقیت ایجاد شد");
+            setMode('idle');
+        }
+    };
+
+    const handleUpdate = async (values: ProductFormValues, image: File | null) => {
+        if (!product) return;
+        const res = await run(() => updateProduct(product.id, buildProductFormData(values, image)));
+        if (res) {
+            toast.success("محصول با موفقیت ویرایش شد");
+            await loadProduct(product.id);
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!product) return;
+        const res = await run(() => hardDeleteProduct(product.id));
+        if (res) {
+            toast.success("محصول برای همیشه حذف شد");
+            setProduct(null);
+            setMode('idle');
+        }
+    };
+
+    const handleAddImages = async (files: File[]): Promise<boolean> => {
+        if (!product) return false;
+        const data = new FormData();
+        files.forEach((file) => data.append("images", file));
+        const res = await run(() => addProductImages(product.id, data));
+        if (!res) return false;
+        toast.success("تصاویر اضافه شد");
+        await loadProduct(product.id);
+        return true;
+    };
+
+    const handleRemoveImage = async (path: string) => {
+        if (!product) return;
+        const res = await run(() => removeProductImages(product.id, [path]));
+        if (res) {
+            toast.success("تصویر حذف شد");
+            await loadProduct(product.id);
+        }
+    };
+
+    return (
+        <div className="max-w-5xl mx-auto px-3 lg:mt-2 space-y-6" dir="rtl">
+            <div>
+                <h1 className="text-3xl font-bold text-[rgb(217,47,74)] mb-2 text-right">
+                    مدیریت محصولات
+                </h1>
+                <p className="text-gray-600 text-right">
+                    جستجو با شناسه، ایجاد، ویرایش و حذف محصول
+                </p>
+            </div>
+
+            <ProductSearch
+                loading={loading}
+                onSearch={loadProduct}
+                onCreate={() => { setProduct(null); setMode('create'); }}
+            />
+
+            {mode === 'create' && (
+                <ProductForm
+                    mode="create"
+                    loading={loading}
+                    onSubmit={handleCreate}
+                    onCancel={() => setMode('idle')}
+                />
+            )}
+
+            {product && mode === 'edit' && (
+                <ProductForm
+                    key={product.id}
+                    mode="edit"
+                    initialValues={productToFormValues(product)}
+                    loading={loading}
+                    onSubmit={(values, image) => handleUpdate(values, image)}
+                    onCancel={() => setMode('view')}
+                />
+            )}
+
+            {product && mode === 'view' && (
+                <>
+                    <ProductDetails
+                        product={product}
+                        loading={loading}
+                        onEdit={() => setMode('edit')}
+                        onDelete={handleDelete}
+                    />
+                    <ProductGallery
+                        images={product.images}
+                        loading={loading}
+                        onAdd={handleAddImages}
+                        onRemove={handleRemoveImage}
+                    />
+                </>
+            )}
+        </div>
+    );
+}

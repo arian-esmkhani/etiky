@@ -57,7 +57,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	// Admin routes
 	admin := api.Group("/admin", middleware.Auth(jwt),
 		middleware.RequireAdmin(), middleware.DefaultLimiter())
-	admin.Post("/product/", productHandler.CreateProduct)
+	admin.Post("/product", productHandler.CreateProduct)
 	admin.Patch("/product/:id", productHandler.UpdateProduct)
 	admin.Patch("/product/:id/soft", productHandler.SoftDeleteProduct)
 	admin.Delete("/product/:id/permanent", productHandler.HardDeleteProduct)
