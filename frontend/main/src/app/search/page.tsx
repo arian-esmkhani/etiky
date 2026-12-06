@@ -227,7 +227,7 @@ export default function SearchPage() {
                                         oldPrice={product.price}
                                         discountPercent={product.discount}
                                         size="found"
-                                        onClick={() => router.push(`/components/${product.id}/product`)}
+                                        onClick={() => router.push(`/product/${product.id.toString()}`)}
                                     />
                                 ))}
                             </div>

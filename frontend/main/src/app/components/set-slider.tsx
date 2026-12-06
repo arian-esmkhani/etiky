@@ -38,7 +38,7 @@ export function SetSlider() {
             lazyLoad: true,
             discountPercent:item.discount,
             size: "lg" as const,
-            onClick: () => router.push(`/components/${item.id.toString()}/product`),
+            onClick: () => router.push(`/product/${item.id.toString()}`),
         }));
     }, [cards, router])
 

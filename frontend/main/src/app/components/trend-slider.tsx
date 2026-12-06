@@ -39,7 +39,7 @@ export function TrendSlider() {
             lazyLoad: true,
             discountPercent: item.discount,
             size: "md" as const,
-            onClick: () => router.push(`/components/${item.id.toString()}/product`),
+            onClick: () => router.push(`/product/${item.id.toString()}`),
         }));
     }, [cards, router]);
 
