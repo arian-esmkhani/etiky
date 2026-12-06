@@ -93,3 +93,27 @@ export interface ProductDto {
     features: string[];
     tags: string[];
 }
+
+// cart
+
+export interface CartDto {
+    id: number;
+    product_id: number;
+    quantity: number;
+    price: number;
+    discount: number;
+    final_price: number;
+    name: string;
+    img_url: string;
+    count: number;
+}
+
+export interface CartRes {
+    cart: CartDto[];
+    final_price: number;
+}
+
+export interface CartQuantityRes {
+    quantity: number;
+    inCart: boolean;
+}
