@@ -77,3 +77,19 @@ export interface AuthResponse {
 export interface LoginResponse {
     success: boolean;
 }
+
+export interface ProductDto {
+    id: number;
+    name: string;
+    description: string;
+    image_url: string;
+    mark: string;
+    price: number;
+    final_price: number;
+    discount: number;
+    sales_count: number;
+    count: number;
+    images: string[];
+    features: string[];
+    tags: string[];
+}

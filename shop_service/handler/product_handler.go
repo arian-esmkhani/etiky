@@ -356,6 +356,12 @@ func (h *ProductHandler) GetProductByID(c *fiber.Ctx) error {
 		})
 	}
 
+	if product == nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"message": "product not found",
+		})
+	}
+
 	return c.Status(fiber.StatusOK).JSON(product)
 }
 
