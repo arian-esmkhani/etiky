@@ -194,7 +194,7 @@ func (h *FinderHandler) SearchProducts(c *fiber.Ctx) error {
 	}
 
 	if len(result.Products) < 1 {
-		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+		return c.Status(fiber.StatusNoContent).JSON(fiber.Map{
 			"massage" : "no product found",
 		})
 	}

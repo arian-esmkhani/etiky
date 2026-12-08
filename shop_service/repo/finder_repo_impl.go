@@ -421,10 +421,6 @@ func (r *finderRepo) SearchProducts(ctx context.Context, queryStr, category stri
 		return nil, err
 	}
 
-	if len(products) < 1 {
-		log.Warnf("no search results found for query: %s", queryStr)
-	}
-
 	return products, nil
 }
 
@@ -506,10 +502,6 @@ func (r *finderRepo) CountSearch(ctx context.Context, queryStr, category string,
 	err := r.db.QueryRow(ctx, query, args...).Scan(&count)
 	if err != nil {
 		return 0, fmt.Errorf("failed to count search results (query: %s, price range: %d-%d): %v", queryStr, lowPrice, maxPrice, err)
-	}
-
-	if count == 0 {
-		log.Warnf("total count of search results is zero for query: %s", queryStr)
 	}
 
 	return count, nil
