@@ -191,12 +191,6 @@ func (h *CartHandler) GetCart(c *fiber.Ctx) error {
 		})
 	}
 
-	if len(cart.CartDto) < 1 {
-		return c.Status(fiber.StatusNoContent).JSON(fiber.Map{
-			"message": "no products found",
-		})
-	}
-
 
 	return c.Status(fiber.StatusOK).JSON(cart)
 }

@@ -58,6 +58,7 @@ export default function CartPage() {
         const result = await removeFromCart(productId);
         if (result) {
           await fetchCart();
+          toast.info("محصول از سبد خرید کنار گذاشته شد");
         }
       } else {
         const result = await updateCartItem(productId, false);
@@ -114,7 +115,7 @@ export default function CartPage() {
           </p>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-[rgb(217,47,74)] text-white rounded-xl transition-colors"
           >
             <ArrowRight className="w-5 h-5" />
             شروع خرید
