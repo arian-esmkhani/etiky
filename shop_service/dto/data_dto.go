@@ -94,3 +94,11 @@ type CartDto struct {
 	ImgUrl     string  `json:"img_url"`
 	Count      uint16  `json:"count"`
 }
+
+type OrderDto struct {
+	ID        uint64 `json:"id"`
+	UserID    uint64 `json:"user_id"`
+	Amount    uint64 `json:"amount"`
+	Authority string `json:"authority"`
+	Status    string `json:"status"`
+}

@@ -10,3 +10,13 @@ type CartRes struct {
 	CartDto    []CartDto `json:"cart"`
 	FinalPrice uint32    `json:"final_price"`
 }
+
+type PaymentRes struct {
+	PaymentURL string `json:"payment_url"`
+}
+
+type VerifyRes struct {
+	Success bool   `json:"success"`
+	RefID   int64  `json:"ref_id,omitempty"`
+	OrderID uint64 `json:"order_id,omitempty"`
+}
