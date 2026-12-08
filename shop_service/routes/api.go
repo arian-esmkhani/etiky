@@ -13,7 +13,7 @@ import (
 func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	finderHandler *handler.FinderHandler, userHandler *handler.UserHandler,
 	productHandler *handler.ProductHandler, cartHandler *handler.CartHandler,
-	jwt *helper.JWT) {
+	paymentHandler *handler.PaymentHandler, jwt *helper.JWT) {
 
 	api := app.Group("/api",
 		middleware.Compression(),
@@ -76,4 +76,9 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	cart.Get("", cartHandler.GetCart)
 	cart.Delete("/:id", cartHandler.RemoveFromCart)
 	cart.Get("/quantity", cartHandler.GetProductQuantity)
+
+	// Payment routes
+	payment := api.Group("/payment", middleware.Auth(jwt), middleware.DefaultLimiter())
+	payment.Post("/start", paymentHandler.StartPayment)
+	payment.Get("/verify", paymentHandler.VerifyPayment)
 }
