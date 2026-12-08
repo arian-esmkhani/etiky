@@ -83,7 +83,7 @@ export function AppNav() {
           <div className="mx-[0.5em] sm:mx-[1em] xl:mx-[3em] px-[0.1rem] sm:px-4 py-0.5 sm:py-2 
           flex flex-wrap justify-between">
             <div className="flex items-center gap-3 text-black">
-              <Link href="/products/cart" className="hover:text-rose-800 transition-colors
+              <Link href="/cart" className="hover:text-rose-800 transition-colors
               hidden md:block">
                 <ShoppingCart size={20}/>
               </Link>

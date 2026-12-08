@@ -220,9 +220,9 @@ func (h *CartHandler) GetProductQuantity(c *fiber.Ctx) error {
 	}
 
     // Parse product ID from params
-	productId, err := strconv.ParseUint(c.Params("id"), 10, 64)
+	productId, err := strconv.ParseUint(c.Query("id"), 10, 64)
 	if err != nil {
-		log.Errorf("Invalid product ID: %s, error: %v", c.Params("id"), err)
+		log.Errorf("Invalid product ID: %s, error: %v", c.Query("id"), err)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": "invalid product ID",
 		})
