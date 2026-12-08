@@ -8,10 +8,12 @@ import { useCart } from '@/app/hooks/use-cart';
 import { TomanIcon } from '@/app/ui/toman';
 import { CartDto, CartRes } from '@/app/types/data-type';
 import { useToast } from '@/app/ui/toast';
+import { usePayment } from '@/app/hooks/use-payment';
 
 export default function CartPage() {
   const toast = useToast();
   const { getCart, updateCartItem, removeFromCart, error: hookError } = useCart();
+    const { startPayment, loading: paymentLoading } = usePayment();
   const [cart, setCart] = useState<CartRes | null>(null);
   const hasShownError = useRef(false);
 
@@ -81,6 +83,17 @@ export default function CartPage() {
       if (hookError) {
         toast.error(hookError);
       }
+    }
+  };
+
+  const handlePayment = async () => {
+    try {
+      const result = await startPayment();
+      if (result?.payment_url) {
+        window.location.href = result.payment_url;
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "مشکل در اتصال به درگاه");
     }
   };
 
@@ -174,9 +187,10 @@ export default function CartPage() {
 
               <button
                 className="w-full mt-6 bg-[rgb(217,47,74)] hover:bg-[rgb(214,42,71)] text-white font-semibold py-3 px-6 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={() => {}}
+                onClick={handlePayment}
+                disabled={paymentLoading}
               >
-                ادامه فرآیند خرید
+                {paymentLoading ? 'در حال انتقال به درگاه...' : 'ادامه فرآیند خرید'}
               </button>
             </div>
           </div>
