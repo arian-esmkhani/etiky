@@ -71,9 +71,16 @@ func main() {
 	productHandler := handler.NewProductHandler(productService)
 	cartHandler    := handler.NewCartHandler(cartService)
 
+	// Zarinpal
+	zarinpal       := helper.NewZarinpal(config.LoadZarinpal())
+
+	orderRepo      := repo.NewOrderRepo(db)
+	paymentService := service.NewPaymentService(orderRepo, zarinpal)
+	paymentHandler := handler.NewPaymentHandler(paymentService)
+
 	// Register all API routes with the configured handler
 	routes.SetupAPIRoutes(app, sliderHandler, finderHandler, userHandler, productHandler,
-		cartHandler, jwt)
+		cartHandler, paymentHandler, jwt)
 
     // Expose Prometheus-style metrics endpoint
     app.Get("/metrics", monitor.New(monitor.Config{
