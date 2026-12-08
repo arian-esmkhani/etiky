@@ -15,6 +15,8 @@ export interface ApiError {
         | 'NO_CONTENT' 
         | 'UNKNOWN_ERROR'
         
+        | 'FORBIDDEN'
+
         // Domain Specific Errors
         | 'DUPLICATE_ITEM'; 
 }

@@ -117,3 +117,15 @@ export interface CartQuantityRes {
     quantity: number;
     inCart: boolean;
 }
+
+// payment
+
+export interface PaymentRes {
+    payment_url: string;
+}
+
+export interface VerifyRes {
+    success: boolean;
+    ref_id?: number;
+    order_id?: number;
+}
