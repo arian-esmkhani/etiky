@@ -198,3 +198,11 @@ func (r *cartRepo) GetProductQuantity(ctx context.Context, userId, productID uin
     }
     return quantity, nil
 }
+
+func (r *cartRepo) Clear(ctx context.Context, userId uint64) error {
+	_, err := r.db.Exec(ctx, `DELETE FROM carts WHERE user_id = $1`, userId)
+	if err != nil {
+		return fmt.Errorf("failed to clear cart: user_id=%d, error=%v", userId, err)
+	}
+	return nil
+}

@@ -13,4 +13,5 @@ type ICartRepo interface {
 	Get(ctx context.Context, userId uint64) ([]dto.CartDto, error)
 	DeleteExpiredCards(ctx context.Context) (int64, error)
 	GetProductQuantity(ctx context.Context, userId, productID uint64) (uint16, error)
+	Clear(ctx context.Context, userId uint64) error
 }
