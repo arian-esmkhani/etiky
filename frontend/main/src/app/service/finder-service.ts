@@ -68,30 +68,12 @@ export const finderService = {
             headers: { 'Content-Type': 'application/json' },
         });
 
-        if (!response.ok) {
-            switch (response.status) {
-                case 400:
-                    throw {
-                        type: 'VALIDATION_ERROR'
-                    };
-                case 404:
-                    throw {
-                        type: 'NOT_FOUND'
-                    };
-                case 429:
-                    throw {
-                        type: 'RATE_LIMIT_EXCEEDED'
-                    };
-                case 500:
-                    throw {
-                        type: 'SERVER_ERROR'
-                    };
-                default:
-                    throw {
-                        type: 'UNKNOWN_ERROR'
-                    };
-            }
+        // 204 = no results, not an error
+        if (response.status === 204) {
+            return { products: [], has_next: false };
         }
+
+        checkFinderResponse(response);
 
         return response.json();
     },
