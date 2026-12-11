@@ -13,7 +13,8 @@ import (
 func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	finderHandler *handler.FinderHandler, userHandler *handler.UserHandler,
 	productHandler *handler.ProductHandler, cartHandler *handler.CartHandler,
-	paymentHandler *handler.PaymentHandler, jwt *helper.JWT) {
+	paymentHandler *handler.PaymentHandler, articleHandler *handler.ArticleHandler,
+	jwt *helper.JWT) {
 
 	api := app.Group("/api",
 		middleware.Compression(),
@@ -44,8 +45,8 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	finder.Get("/search/suggestions", finderHandler.GetSearchSuggestions)
 
 	// articles
-	finder.Get("/articles/:title", finderHandler.FindArticleByTitle)
-	finder.Get("/articles/:slug", finderHandler.FindArticleBySlug)
+	finder.Get("/articles/title/:title", finderHandler.FindArticleByTitle)
+	finder.Get("/articles/slug/:slug", finderHandler.FindArticleBySlug)
 
 	// Auth routes
 	auth := api.Group("/auth", middleware.DefaultLimiter())
@@ -64,6 +65,14 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	admin.Patch("/product/:id/restore", productHandler.RestoreProduct)
 	admin.Post("/product/:id/images", productHandler.AddProductImages)
 	admin.Delete("/product/:id/images", productHandler.RemoveProductImages)
+	admin.Get("/article", articleHandler.ListArticles)
+	admin.Post("/article", articleHandler.CreateArticle)
+	admin.Post("/article/image", articleHandler.UploadImage)
+	admin.Get("/article/:id", articleHandler.GetArticleByID)
+	admin.Patch("/article/:id", articleHandler.UpdateArticle)
+	admin.Patch("/article/:id/soft", articleHandler.SoftDeleteArticle)
+	admin.Patch("/article/:id/restore", articleHandler.RestoreArticle)
+	admin.Delete("/article/:id/permanent", articleHandler.HardDeleteArticle)
 
 	// Product routes
 	product := api.Group("/product", middleware.DefaultLimiter())
