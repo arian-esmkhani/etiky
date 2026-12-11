@@ -29,6 +29,7 @@ export interface ContentDto {
     paragraph: string[];
     paragraph_tag: string[];
     new_line: boolean[];
+    paragraph_link?: string[];
     content_img_url?: string; // Optional due to omitempty tag in Go
     order: number;
 }
@@ -61,8 +62,68 @@ export interface ArticleDto {
     published_at?: string; 
     updated_at?: string;
 
+    // Admin only
+    og_title?: string;
+    og_description?: string;
+    og_image?: string;
+    deleted_at?: string;
+
     // Content
     content: ContentDto[];
+}
+
+// admin article
+
+export type ArticleStatus = 'draft' | 'published';
+export type ArticleListState = '' | ArticleStatus | 'deleted';
+
+export interface ArticleContentReq {
+    title: string;
+    title_tag: string;
+    paragraph: string[];
+    paragraph_tag: string[];
+    new_line: boolean[];
+    paragraph_link?: string[];
+    img_url: string;
+}
+
+export interface ArticleReq {
+    title: string;
+    description: string;
+    status: ArticleStatus;
+    img_url: string;
+    video_url: string;
+    tags: string[];
+    slug: string;
+    meta_title: string;
+    meta_description: string;
+    meta_robots: string;
+    canonical_mode: string;
+    canonical_url: string;
+    breadcrumb_title: string;
+    breadcrumb_parent: string;
+    breadcrumb_url: string;
+    schema_type: string;
+    og_title: string;
+    og_description: string;
+    og_image: string;
+    published_at?: string;
+    contents: ArticleContentReq[];
+}
+
+export interface ArticleSummaryDto {
+    id: number;
+    title: string;
+    slug: string;
+    status: string;
+    views_count: number;
+    published_at: string;
+    deleted_at?: string;
+}
+
+export interface ArticleListRes {
+    articles: ArticleSummaryDto[];
+    has_next: boolean;
 }
 
 export interface LoginDto {
