@@ -30,6 +30,7 @@ func SetupFiber() *fiber.App {
 		IdleTimeout:  30 * time.Second,
 		AppName:               "etiky",
 		StreamRequestBody:     false,
+		UnescapePath:          true, // Decode non-ASCII (Persian) slugs in route params
 	})
 	
 	App = app
