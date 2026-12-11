@@ -523,6 +523,7 @@ const articleQueryTpl = `
 		COALESCE(c.paragraph, ARRAY[]::text[]),
 		COALESCE(c.paragraph_tag, ARRAY[]::text[]),
 		COALESCE(c.new_line, ARRAY[]::boolean[]),
+		COALESCE(c.paragraph_link, ARRAY[]::text[]),
 		COALESCE(c.img_url, ''),
 		COALESCE(c."order", 0)
 	FROM articles a
@@ -588,7 +589,8 @@ func scanArticle(rows pgx.Rows) (*dto.ArticleDto, error) {
 		if err := rows.Err(); err != nil {
 			return nil, fmt.Errorf("rows iteration error: %w", err)
 		}
-		return nil, fmt.Errorf("article not found")
+		// Not found: handler maps nil article to 404
+		return nil, nil
 	}
 
 	article := &dto.ArticleDto{}
@@ -607,7 +609,7 @@ func scanArticle(rows pgx.Rows) (*dto.ArticleDto, error) {
 		&article.PublishedAt, &article.UpdatedAt,
 		&hasContent,
 		&content.ContentTitle, &content.TitleTag,
-		&content.Paragraph, &content.ParagraphTag, &content.NewLine,
+		&content.Paragraph, &content.ParagraphTag, &content.NewLine, &content.ParagraphLink,
 		&content.ContentImgUrl, &content.Order,
 	)
 	if err != nil {
@@ -633,7 +635,7 @@ func scanArticle(rows pgx.Rows) (*dto.ArticleDto, error) {
 			new(interface{}), new(interface{}),
 			&hc,
 			&c.ContentTitle, &c.TitleTag,
-			&c.Paragraph, &c.ParagraphTag, &c.NewLine,
+			&c.Paragraph, &c.ParagraphTag, &c.NewLine, &c.ParagraphLink,
 			&c.ContentImgUrl, &c.Order,
 		)
 		if err != nil {

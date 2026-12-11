@@ -8,6 +8,7 @@ type Content struct {
 	Paragraph        []string   `db:"paragraph"`
 	ParagraphTag     []string   `db:"paragraph_tag"`
 	NewLine          []bool     `db:"new_line"`
+	ParagraphLink    []string   `db:"paragraph_link"`
 	ImgUrl           string     `db:"img_url"`
 	Order			 uint8      `db:"order"`
 }
