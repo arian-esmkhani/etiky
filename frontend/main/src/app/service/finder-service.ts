@@ -114,7 +114,7 @@ export const finderService = {
 
     // Articles
     async FindArticleByTitle(title: string): Promise<ArticleDto> {
-        const url = new URL(`/api/finder/articles/${encodeURIComponent(title)}`, window.location.origin);
+        const url = new URL(`/api/finder/articles/title/${encodeURIComponent(title)}`, window.location.origin);
         
         const response = await fetch(url.toString(), { method: 'GET' });
 
@@ -148,7 +148,7 @@ export const finderService = {
     },
 
     async FindArticleBySlug(slug: string): Promise<ArticleDto> {
-        const url = new URL(`/api/finder/articles/${encodeURIComponent(slug)}`, window.location.origin);
+        const url = new URL(`/api/finder/articles/slug/${encodeURIComponent(slug)}`, window.location.origin);
         
         const response = await fetch(url.toString(), { method: 'GET' });
 
