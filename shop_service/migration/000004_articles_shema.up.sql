@@ -9,7 +9,7 @@ CREATE TABLE articles (
     video_url TEXT,
     tags TEXT[],
     -- SEO
-    slug VARCHAR(255) NOT NULL,
+    slug VARCHAR(255) NOT NULL UNIQUE,
     meta_title VARCHAR(70) NOT NULL,
     meta_description TEXT NOT NULL,
     meta_robots VARCHAR(100) NOT NULL,

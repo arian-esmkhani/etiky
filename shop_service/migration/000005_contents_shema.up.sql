@@ -6,6 +6,7 @@ CREATE TABLE contents (
     paragraph TEXT[],
     paragraph_tag TEXT[],
     new_line BOOLEAN[],
+    paragraph_link TEXT[],
     img_url TEXT NOT NULL,
     "order" SMALLINT NOT NULL
 );
