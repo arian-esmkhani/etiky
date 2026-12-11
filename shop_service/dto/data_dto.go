@@ -39,6 +39,11 @@ type ArticleDto struct {
 	// Date
 	PublishedAt    	 time.Time    `json:"published_at,omitempty"`
 	UpdatedAt        *time.Time   `json:"updated_at,omitempty"`
+	// Admin only (omitted when empty)
+	OGTitle          string       `json:"og_title,omitempty"`
+	OGDescription    string       `json:"og_description,omitempty"`
+	OGImage          string       `json:"og_image,omitempty"`
+	DeletedAt        *time.Time   `json:"deleted_at,omitempty"`
 	// Content
 	Content			 []ContentDto `json:"content"`
 }
@@ -49,8 +54,19 @@ type ContentDto struct{
 	Paragraph        []string    `json:"paragraph"`
 	ParagraphTag     []string    `json:"paragraph_tag"`
 	NewLine          []bool      `json:"new_line"`
+	ParagraphLink    []string    `json:"paragraph_link"`
 	ContentImgUrl    *string     `json:"content_img_url,omitempty"`
 	Order			 uint8       `json:"order"`
+}
+
+type ArticleSummaryDto struct {
+	ID          uint64     `json:"id"`
+	Title       string     `json:"title"`
+	Slug        string     `json:"slug"`
+	Status      string     `json:"status"`
+	ViewsCount  uint64     `json:"views_count"`
+	PublishedAt time.Time  `json:"published_at"`
+	DeletedAt   *time.Time `json:"deleted_at,omitempty"`
 }
 
 type NewProductDto struct {

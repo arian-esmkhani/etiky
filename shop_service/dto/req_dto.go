@@ -1,6 +1,9 @@
 package dto
 
-import "mime/multipart"
+import (
+	"mime/multipart"
+	"time"
+)
 
 // For Fetching products from db witch filter
 type ProductFilterDto struct {
@@ -26,4 +29,45 @@ type CreateProductReq struct {
 	Tags        []string
 	ImageFile   *multipart.FileHeader
 	ImageFiles  []*multipart.FileHeader
+}
+
+type ArticleContentReq struct {
+	Title        string   `json:"title"`
+	TitleTag     string   `json:"title_tag"`
+	Paragraph    []string `json:"paragraph"`
+	ParagraphTag []string `json:"paragraph_tag"`
+	NewLine      []bool   `json:"new_line"`
+	ParagraphLink []string `json:"paragraph_link"`
+	ImgUrl       string   `json:"img_url"`
+	Order        uint8    `json:"-"` // Set by service from array position
+}
+
+type ArticleReq struct {
+	Title            string              `json:"title"`
+	Description      string              `json:"description"`
+	Status           string              `json:"status"`
+	ImgUrl           string              `json:"img_url"`
+	VideoUrl         string              `json:"video_url"`
+	Tags             []string            `json:"tags"`
+	Slug             string              `json:"slug"`
+	MetaTitle        string              `json:"meta_title"`
+	MetaDescription  string              `json:"meta_description"`
+	MetaRobots       string              `json:"meta_robots"`
+	CanonicalMode    string              `json:"canonical_mode"`
+	CanonicalUrl     string              `json:"canonical_url"`
+	BreadcrumbTitle  string              `json:"breadcrumb_title"`
+	BreadcrumbParent string              `json:"breadcrumb_parent"`
+	BreadcrumbUrl    string              `json:"breadcrumb_url"`
+	SchemaType       string              `json:"schema_type"`
+	OGTitle          string              `json:"og_title"`
+	OGDescription    string              `json:"og_description"`
+	OGImage          string              `json:"og_image"`
+	PublishedAt      *time.Time          `json:"published_at"`
+	Contents         []ArticleContentReq `json:"contents"`
+}
+
+type ArticleListFilter struct {
+	Query string
+	State string // "", "draft", "published", "deleted"
+	Page  uint8
 }

@@ -20,3 +20,8 @@ type VerifyRes struct {
 	RefID   int64  `json:"ref_id,omitempty"`
 	OrderID uint64 `json:"order_id,omitempty"`
 }
+
+type ArticleListRes struct {
+	Articles []ArticleSummaryDto `json:"articles"`
+	HasNext  bool                `json:"has_next"`
+}
