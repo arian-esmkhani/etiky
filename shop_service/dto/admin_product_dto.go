@@ -10,6 +10,12 @@ type AdminProductSummary struct {
 	Discount   uint8  `json:"discount"`
 	FinalPrice uint32 `json:"final_price"`
 	Count      uint16 `json:"count"`
+	IsDeleted  bool   `json:"is_deleted"`
+}
+
+type AdminProductDetail struct {
+	ProductDto
+	IsDeleted bool `json:"is_deleted"`
 }
 
 type AdminProductList struct {

@@ -94,7 +94,7 @@ func (h *ProductHandler) CreateProduct(c *fiber.Ctx) error {
 	imageFile, err := c.FormFile("image")
 	if err != nil {
 		log.Errorf("Failed to get main image: %v", err)
-        return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": "failed to process main image",
 		})
 	}
@@ -370,6 +370,27 @@ func (h *ProductHandler) GetProductByID(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(product)
 }
 
+func (h *ProductHandler) GetAdminProductByID(c *fiber.Ctx) error {
+	ctx, cancel := context.WithTimeout(c.UserContext(), 3*time.Second)
+	defer cancel()
+
+	id, err := strconv.ParseUint(c.Params("id"), 10, 64)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": "invalid product ID",
+		})
+	}
+
+	product, err := h.service.GetAdminProductByID(ctx, id)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": internalServerErrorMassage,
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(product)
+}
+
 func (h *ProductHandler) AddProductImages(c *fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.UserContext(), 3*time.Second)
 	defer cancel()
@@ -460,7 +481,12 @@ func (h *ProductHandler) SearchProducts(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid query"})
 	}
 
-	res, err := h.service.SearchProducts(ctx, q, helper.GetPage(c))
+	state := c.Query("state")
+	if state != "" && state != "active" && state != "deleted" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid state"})
+	}
+
+	res, err := h.service.SearchProducts(ctx, q, state, helper.GetPage(c))
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"message": internalServerErrorMassage,

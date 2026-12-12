@@ -23,49 +23,49 @@ func NewProductService(repo repo.IProductRepo) IProductService {
 }
 
 func (s *productService) CreateProduct(ctx context.Context, req dto.CreateProductReq) error {
-    // Save main image
-    mainImagePath, err := s.saveImage(req.ImageFile)
-    if err != nil {
-        log.Errorf("Failed to save main image: %v", err)
-        return fmt.Errorf("Failed to save main image: %w", err)
-    }
+	// Save main image
+	mainImagePath, err := s.saveImage(req.ImageFile)
+	if err != nil {
+		log.Errorf("Failed to save main image: %v", err)
+		return fmt.Errorf("Failed to save main image: %w", err)
+	}
 
-    // Save gallery images
-    var galleryPaths []string
-    for i, file := range req.ImageFiles {
-        path, err := s.saveImage(file)
-        if err != nil {
-            log.Errorf("Failed to save gallery image %d: %v", i+1, err)
-            s.cleanupImages(mainImagePath, galleryPaths)
-            return fmt.Errorf("Failed to save gallery image %d: %w", i+1, err)
-        }
-        galleryPaths = append(galleryPaths, path)
-    }
+	// Save gallery images
+	var galleryPaths []string
+	for i, file := range req.ImageFiles {
+		path, err := s.saveImage(file)
+		if err != nil {
+			log.Errorf("Failed to save gallery image %d: %v", i+1, err)
+			s.cleanupImages(mainImagePath, galleryPaths)
+			return fmt.Errorf("Failed to save gallery image %d: %w", i+1, err)
+		}
+		galleryPaths = append(galleryPaths, path)
+	}
 
-    // Build product model
-    product := dto.NewProductDto{
-        Name:        req.Name,
-        Description: req.Description,
-        ImageUrl:    mainImagePath,
-        Mark:        req.Mark,
-        Price:       req.Price,
-        Discount:    req.Discount,
-        SalesCount:  req.SalesCount,
-        Count:       req.Count,
-        Images:      galleryPaths,
-        Features:    req.Features,
-        Tags:        req.Tags,
-    }
+	// Build product model
+	product := dto.NewProductDto{
+		Name:        req.Name,
+		Description: req.Description,
+		ImageUrl:    mainImagePath,
+		Mark:        req.Mark,
+		Price:       req.Price,
+		Discount:    req.Discount,
+		SalesCount:  req.SalesCount,
+		Count:       req.Count,
+		Images:      galleryPaths,
+		Features:    req.Features,
+		Tags:        req.Tags,
+	}
 
-    // Save to database
-    err = s.repo.Create(ctx, product)
-    if err != nil {
-        log.Errorf("Failed to create product in database: %v", err)
-        s.cleanupImages(mainImagePath, galleryPaths)
-        return err
-    }
+	// Save to database
+	err = s.repo.Create(ctx, product)
+	if err != nil {
+		log.Errorf("Failed to create product in database: %v", err)
+		s.cleanupImages(mainImagePath, galleryPaths)
+		return err
+	}
 
-    return nil
+	return nil
 }
 
 func (s *productService) UpdateProduct(ctx context.Context, id uint64,
@@ -203,6 +203,18 @@ func (s *productService) GetProductByID(ctx context.Context, id uint64) (*dto.Pr
 	return product, nil
 }
 
+func (s *productService) GetAdminProductByID(ctx context.Context,
+	id uint64) (*dto.AdminProductDetail, error) {
+
+	product, err := s.repo.FindByIDAdmin(ctx, id)
+	if err != nil {
+		log.Errorf("Failed to get product ID %d: %v", id, err)
+		return nil, err
+	}
+
+	return product, nil
+}
+
 func (s *productService) AddProductImages(ctx context.Context,
 	id uint64, files []*multipart.FileHeader) error {
 
@@ -237,7 +249,6 @@ func (s *productService) AddProductImages(ctx context.Context,
 
 	return nil
 }
-
 
 func (s *productService) RemoveProductImages(ctx context.Context, id uint64,
 	imagePaths []string) error {
@@ -287,10 +298,10 @@ func (s *productService) saveImage(file *multipart.FileHeader) (string, error) {
 	ext := filepath.Ext(file.Filename)
 	baseName := strings.TrimSuffix(file.Filename, ext)
 	newFileName := fmt.Sprintf("%d_%s%s", time.Now().UnixNano(), baseName, ext)
-	
+
 	// Storage path
 	savePath := filepath.Join("../storage/images", newFileName)
-	
+
 	// Open the uploaded file for reading
 	src, err := file.Open()
 	if err != nil {
@@ -316,7 +327,7 @@ func (s *productService) saveImage(file *multipart.FileHeader) (string, error) {
 		return "", err
 	}
 
-	log.Infof("Image saved successfully: %s (size: %d bytes, original: %s)", 
+	log.Infof("Image saved successfully: %s (size: %d bytes, original: %s)",
 		newFileName, bytesWritten, file.Filename)
 
 	// Return the relative path for database storage
@@ -332,7 +343,7 @@ func (s *productService) cleanupImages(mainPath string, galleryPaths []string) {
 		// Convert relative URL path to physical filesystem path
 		filename := filepath.Base(path)
 		physicalPath := filepath.Join("../storage/images", filename)
-		
+
 		if err := os.Remove(physicalPath); err != nil && !os.IsNotExist(err) {
 			log.Warnf("Failed to cleanup image: %s, error: %v", physicalPath, err)
 		}
@@ -351,12 +362,12 @@ func (s *productService) deleteImage(imagePath string) {
 	}
 }
 
-func (s *productService) SearchProducts(ctx context.Context, q string,
+func (s *productService) SearchProducts(ctx context.Context, q, state string,
 	page uint8) (dto.AdminProductList, error) {
 
-	res, err := s.repo.Search(ctx, q, page)
+	res, err := s.repo.Search(ctx, q, state, page)
 	if err != nil {
-		log.Errorf("Failed to search products (query: %s, page: %d): %v", q, page, err)
+		log.Errorf("Failed to search products (query: %s, state: %s, page: %d): %v", q, state, page, err)
 		return dto.AdminProductList{}, err
 	}
 	return res, nil

@@ -29,12 +29,14 @@ const adminProductPageSize = 15
 var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 
 // Search matches id, name, mark, tags and features. Out of stock products are included.
-func (r *productRepo) Search(ctx context.Context, q string, page uint8) (dto.AdminProductList, error) {
+// state: "" (all), "active", "deleted".
+func (r *productRepo) Search(ctx context.Context, q, state string, page uint8) (dto.AdminProductList, error) {
 	rows, err := r.db.Query(ctx, `
 		SELECT id, name, image_url, mark, price, COALESCE(discount, 0),
-			(price * (100 - COALESCE(discount, 0)) / 100)::BIGINT, COALESCE(count, 0)
+			(price * (100 - COALESCE(discount, 0)) / 100)::BIGINT, COALESCE(count, 0),
+			deleted_at IS NOT NULL
 		FROM products
-		WHERE deleted_at IS NULL
+		WHERE ($5 = '' OR (deleted_at IS NOT NULL) = ($5 = 'deleted'))
 			AND ($1 = '' OR id::text = $1
 				OR name ILIKE '%' || $2 || '%'
 				OR mark ILIKE '%' || $2 || '%'
@@ -42,7 +44,7 @@ func (r *productRepo) Search(ctx context.Context, q string, page uint8) (dto.Adm
 				OR EXISTS (SELECT 1 FROM unnest(features) AS f WHERE f ILIKE '%' || $2 || '%'))
 		ORDER BY id DESC
 		LIMIT $3 OFFSET $4
-	`, q, likeEscaper.Replace(q), adminProductPageSize+1, int(page)*adminProductPageSize)
+	`, q, likeEscaper.Replace(q), adminProductPageSize+1, int(page)*adminProductPageSize, state)
 	if err != nil {
 		return dto.AdminProductList{}, fmt.Errorf("failed to search products: %w", err)
 	}
@@ -103,9 +105,9 @@ func (r *productRepo) Create(ctx context.Context, product dto.NewProductDto) err
 		return fmt.Errorf("Failed to create product: %v", err)
 	}
 
-	log.Infof("Product created successfully - ID: %d, Name: %s, CreatedAt: %s", 
-		id, 
-		product.Name, 
+	log.Infof("Product created successfully - ID: %d, Name: %s, CreatedAt: %s",
+		id,
+		product.Name,
 		createdAt.Format("2006-01-02 15:04:05"),
 	)
 	return nil
@@ -160,43 +162,46 @@ func (r *productRepo) Update(ctx context.Context, id uint64, product dto.NewProd
 		return fmt.Errorf("Failed to update product (ID: %d): %v", id, err)
 	}
 
-	log.Infof("Product updated successfully - ID: %d, UpdatedAt: %s", 
-		updatedId, 
+	log.Infof("Product updated successfully - ID: %d, UpdatedAt: %s",
+		updatedId,
 		updatedAt.Format("2006-01-02 15:04:05"),
 	)
 	return nil
 }
 
+// SoftDelete hides the product and releases its cart reservations.
 func (r *productRepo) SoftDelete(ctx context.Context, id uint64) error {
-	query := `
-		UPDATE products 
-		SET deleted_at = $1
-		WHERE id = $2 AND deleted_at IS NULL
-		RETURNING id, deleted_at
-	`
+	err := pgx.BeginFunc(ctx, r.db, func(tx pgx.Tx) error {
+		if err := lockProduct(ctx, tx, id); err != nil {
+			return err
+		}
 
-	var deletedId uint64
-	var deletedAt time.Time
-
-	err := r.db.QueryRow(
-		ctx,
-		query,
-		time.Now(),
-		id,
-	).Scan(&deletedId, &deletedAt)
-
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			log.Warnf("Product not found or already deleted - ID: %d", id)
+		tag, err := tx.Exec(ctx,
+			`UPDATE products SET deleted_at = $1 WHERE id = $2 AND deleted_at IS NULL`, time.Now(), id)
+		if err != nil {
+			return fmt.Errorf("Failed to soft delete product (ID: %d): %w", id, err)
+		}
+		if tag.RowsAffected() == 0 {
 			return errProductNotFound
 		}
-		return fmt.Errorf("Failed to soft delete product (ID: %d): %v", id, err)
+
+		_, err = tx.Exec(ctx, `
+			WITH removed AS (
+				DELETE FROM carts WHERE product_id = $1 RETURNING quantity
+			)
+			UPDATE products SET count = count + COALESCE((SELECT SUM(quantity) FROM removed), 0)
+			WHERE id = $1
+		`, id)
+		if err != nil {
+			return fmt.Errorf("Failed to release reservations (ID: %d): %w", id, err)
+		}
+		return nil
+	})
+	if err != nil {
+		return err
 	}
 
-	log.Infof("Product soft deleted successfully - ID: %d, DeletedAt: %s", 
-		deletedId, 
-		deletedAt.Format("2006-01-02 15:04:05"),
-	)
+	log.Infof("Product soft deleted successfully - ID: %d", id)
 	return nil
 }
 
@@ -224,8 +229,8 @@ func (r *productRepo) HardDelete(ctx context.Context, id uint64) error {
 		return fmt.Errorf("Failed to hard delete product (ID: %d): %v", id, err)
 	}
 
-	log.Infof("Product hard deleted permanently - ID: %d, Name: %s", 
-		deletedId, 
+	log.Infof("Product hard deleted permanently - ID: %d, Name: %s",
+		deletedId,
 		deletedName,
 	)
 	return nil
@@ -256,8 +261,8 @@ func (r *productRepo) Restore(ctx context.Context, id uint64) error {
 		return fmt.Errorf("Failed to restore product (ID: %d): %v", id, err)
 	}
 
-	log.Infof("Product restored successfully - ID: %d, Name: %s", 
-		restoredId, 
+	log.Infof("Product restored successfully - ID: %d, Name: %s",
+		restoredId,
 		restoredName,
 	)
 	return nil
@@ -311,12 +316,35 @@ func (r *productRepo) FindByID(ctx context.Context, id uint64) (*dto.ProductDto,
 	return &product, nil
 }
 
+// FindByIDAdmin also returns soft deleted products.
+func (r *productRepo) FindByIDAdmin(ctx context.Context, id uint64) (*dto.AdminProductDetail, error) {
+	var p dto.AdminProductDetail
+	err := r.db.QueryRow(ctx, `
+		SELECT id, name, description, image_url, mark, price, discount,
+			sales_count, count, images, features, tags,
+			(price * (100 - discount) / 100)::BIGINT,
+			deleted_at IS NOT NULL
+		FROM products
+		WHERE id = $1
+	`, id).Scan(
+		&p.ID, &p.Name, &p.Description, &p.ImageUrl, &p.Mark, &p.Price, &p.Discount,
+		&p.SalesCount, &p.Count, &p.Images, &p.Features, &p.Tags, &p.FinalPrice, &p.IsDeleted,
+	)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, errProductNotFound
+		}
+		return nil, fmt.Errorf("Failed to find product by ID %d: %v", id, err)
+	}
+	return &p, nil
+}
+
 func (r *productRepo) GetProductImages(ctx context.Context, id uint64) (string, []string, error) {
 	query := `SELECT image_url, images FROM products WHERE id = $1`
-	
+
 	var mainImage string
 	var galleryImages []string
-	
+
 	err := r.db.QueryRow(ctx, query, id).Scan(&mainImage, &galleryImages)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -325,7 +353,7 @@ func (r *productRepo) GetProductImages(ctx context.Context, id uint64) (string, 
 		log.Errorf("Failed to find product images %d: %v", id, err)
 		return "", nil, err
 	}
-	
+
 	return mainImage, galleryImages, nil
 }
 

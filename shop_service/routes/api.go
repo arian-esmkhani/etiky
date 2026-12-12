@@ -52,7 +52,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	auth := api.Group("/auth", middleware.DefaultLimiter())
 	auth.Post("/signup", userHandler.CreateUser)
 	auth.Post("/admin/signup", userHandler.CreateAdminUser)
-	auth.Post("/login", userHandler.Login)  
+	auth.Post("/login", userHandler.Login)
 	auth.Get("/check", middleware.Auth(jwt), userHandler.CheckAuth)
 
 	// Admin routes
@@ -66,6 +66,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	admin.Post("/product/:id/images", productHandler.AddProductImages)
 	admin.Delete("/product/:id/images", productHandler.RemoveProductImages)
 	admin.Get("/product", productHandler.SearchProducts)
+	admin.Get("/product/:id", productHandler.GetAdminProductByID)
 	admin.Get("/article", articleHandler.ListArticles)
 	admin.Post("/article", articleHandler.CreateArticle)
 	admin.Post("/article/image", articleHandler.UploadImage)

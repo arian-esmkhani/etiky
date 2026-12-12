@@ -14,7 +14,8 @@ type IProductService interface {
 	HardDeleteProduct(ctx context.Context, id uint64) error
 	RestoreProduct(ctx context.Context, id uint64) error
 	GetProductByID(ctx context.Context, id uint64) (*dto.ProductDto, error)
+	GetAdminProductByID(ctx context.Context, id uint64) (*dto.AdminProductDetail, error)
 	AddProductImages(ctx context.Context, id uint64, files []*multipart.FileHeader) error
 	RemoveProductImages(ctx context.Context, id uint64, imagePaths []string) error
-	SearchProducts(ctx context.Context, q string, page uint8) (dto.AdminProductList, error)
+	SearchProducts(ctx context.Context, q, state string, page uint8) (dto.AdminProductList, error)
 }

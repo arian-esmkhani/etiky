@@ -13,8 +13,9 @@ type IProductRepo interface {
 	HardDelete(ctx context.Context, id uint64) error
 	Restore(ctx context.Context, id uint64) error
 	FindByID(ctx context.Context, id uint64) (*dto.ProductDto, error)
+	FindByIDAdmin(ctx context.Context, id uint64) (*dto.AdminProductDetail, error)
 	GetProductImages(ctx context.Context, id uint64) (string, []string, error)
 	UpdateGallery(ctx context.Context, id uint64, images []string) error
 	UpdatePricesByPercent(ctx context.Context, percent float64) error
-	Search(ctx context.Context, q string, page uint8) (dto.AdminProductList, error)
+	Search(ctx context.Context, q, state string, page uint8) (dto.AdminProductList, error)
 }
