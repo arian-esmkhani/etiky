@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fiber-app/config"
 	"fiber-app/handler"
 	"fiber-app/helper"
@@ -10,6 +11,7 @@ import (
 	"fiber-app/service"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/gofiber/fiber/v2/log"
 	"github.com/gofiber/fiber/v2/middleware/monitor"
@@ -90,6 +92,12 @@ func main() {
     app.Get("/metrics", monitor.New(monitor.Config{
         Title: "My App Metrics",
     }))
+
+	jobs := service.NewJobService(cartRepo, time.Hour)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go jobs.StartJob(ctx)
 
 	// Start HTTP server
 	log.Fatal(app.Listen(getEnv("APP_PORT", ":5002")))
