@@ -244,3 +244,20 @@ export interface AdminOrderList {
     orders: AdminOrderSummary[] | null;
     has_next: boolean;
 }
+
+// admin products
+export interface AdminProductSummary {
+    id: number;
+    name: string;
+    image_url: string;
+    mark: string;
+    price: number;
+    discount: number;
+    final_price: number;
+    count: number;
+}
+
+export interface AdminProductList {
+    products: AdminProductSummary[];
+    has_next: boolean;
+}

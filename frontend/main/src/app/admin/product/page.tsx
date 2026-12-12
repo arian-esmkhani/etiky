@@ -2,9 +2,12 @@
 
 import { useState } from "react";
 import { useProduct } from "@/app/hooks/use-product";
+import { useProductSearch } from "@/app/hooks/use-product-search";
 import { ProductDto } from "@/app/types/data-type";
 import { useToast } from "@/app/ui/toast";
+import { AppButton } from "@/app/ui/button";
 import { ProductSearch } from "@/app/components/admin/product-search";
+import { ProductList } from "@/app/components/admin/product-list";
 import { ProductDetails } from "@/app/components/admin/product-details";
 import { ProductForm } from "@/app/components/admin/product-form";
 import { ProductGallery } from "@/app/components/admin/product-gallery";
@@ -14,7 +17,7 @@ import {
     productToFormValues,
 } from "@/app/lib/product-form-data";
 
-type Mode = 'idle' | 'view' | 'create' | 'edit';
+type Mode = 'list' | 'view' | 'create' | 'edit';
 
 export default function AdminProductPage() {
     const {
@@ -26,8 +29,9 @@ export default function AdminProductPage() {
         addProductImages,
         removeProductImages,
     } = useProduct();
+    const list = useProductSearch();
     const toast = useToast();
-    const [mode, setMode] = useState<Mode>('idle');
+    const [mode, setMode] = useState<Mode>('list');
     const [product, setProduct] = useState<ProductDto | null>(null);
 
     // Runs a hook action and shows its error message as a toast
@@ -40,20 +44,30 @@ export default function AdminProductPage() {
         }
     };
 
+    const showList = () => {
+        setProduct(null);
+        setMode('list');
+    };
+
     const loadProduct = async (id: number) => {
         const data = await run(() => getProductByID(id));
         if (data) {
             setProduct(data);
             setMode('view');
         }
-        return data;
+    };
+
+    const handleSearch = (q: string) => {
+        list.search(q);
+        showList();
     };
 
     const handleCreate = async (values: ProductFormValues, image: File | null, gallery: File[]) => {
         const res = await run(() => createProduct(buildProductFormData(values, image, gallery)));
         if (res) {
             toast.success("محصول با موفقیت ایجاد شد");
-            setMode('idle');
+            list.reload();
+            showList();
         }
     };
 
@@ -62,6 +76,7 @@ export default function AdminProductPage() {
         const res = await run(() => updateProduct(product.id, buildProductFormData(values, image)));
         if (res) {
             toast.success("محصول با موفقیت ویرایش شد");
+            list.reload();
             await loadProduct(product.id);
         }
     };
@@ -71,8 +86,8 @@ export default function AdminProductPage() {
         const res = await run(() => hardDeleteProduct(product.id));
         if (res) {
             toast.success("محصول برای همیشه حذف شد");
-            setProduct(null);
-            setMode('idle');
+            list.reload();
+            showList();
         }
     };
 
@@ -97,29 +112,35 @@ export default function AdminProductPage() {
     };
 
     return (
-        <div className="max-w-5xl mx-auto px-3 lg:mt-2 space-y-6" dir="rtl">
+        <div className="max-w-5xl mx-auto px-3 lg:mt-2 space-y-6 pb-28 md:pb-8" dir="rtl">
             <div>
                 <h1 className="text-3xl font-bold text-[rgb(217,47,74)] mb-2 text-right">
                     مدیریت محصولات
                 </h1>
                 <p className="text-gray-600 text-right">
-                    جستجو با شناسه، ایجاد، ویرایش و حذف محصول
+                    جستجو، ایجاد، ویرایش و حذف محصول
                 </p>
             </div>
 
             <ProductSearch
-                loading={loading}
-                onSearch={loadProduct}
+                loading={list.loading}
+                onSearch={handleSearch}
                 onCreate={() => { setProduct(null); setMode('create'); }}
             />
 
-            {mode === 'create' && (
-                <ProductForm
-                    mode="create"
-                    loading={loading}
-                    onSubmit={handleCreate}
-                    onCancel={() => setMode('idle')}
+            {mode === 'list' && (
+                <ProductList
+                    data={list.data}
+                    error={list.error}
+                    loading={list.loading}
+                    page={list.page}
+                    onSelect={loadProduct}
+                    onPageChange={list.setPage}
                 />
+            )}
+
+            {mode === 'create' && (
+                <ProductForm mode="create" loading={loading} onSubmit={handleCreate} onCancel={showList} />
             )}
 
             {product && mode === 'edit' && (
@@ -128,14 +149,16 @@ export default function AdminProductPage() {
                     mode="edit"
                     initialValues={productToFormValues(product)}
                     loading={loading}
-                    onSubmit={(values, image) => handleUpdate(values, image)}
+                    onSubmit={handleUpdate}
                     onCancel={() => setMode('view')}
                 />
             )}
 
             {product && mode === 'view' && (
                 <>
+                    <AppButton tone="secondary" onClick={showList}>بازگشت به لیست</AppButton>
                     <ProductDetails
+                        key={product.id}
                         product={product}
                         loading={loading}
                         onEdit={() => setMode('edit')}
