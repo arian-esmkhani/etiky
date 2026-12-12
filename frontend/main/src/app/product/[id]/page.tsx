@@ -7,6 +7,8 @@ import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { Truck, Shield, BadgeCheck } from "lucide-react";
 import { useToast } from "@/app/ui/toast";
+import { useAuthStatus } from "@/app/ui/auth-provider";
+import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { ProductGallery } from "@/app/components/product/product-gallery";
 import { ProductInfo } from "@/app/components/product/product-info";
 import { ProductCartAction } from "@/app/components/product/product-cart-action";
@@ -27,6 +29,8 @@ export default function ProductDetailPage() {
         removeFromCart,
         loading: cartLoading,
     } = useCart();
+    const { isAuthenticated } = useAuthStatus();
+    const { redirectToLogin, handleError } = useAuthGuard();
     const [product, setProduct] = useState<ProductDto | null>(null);
     const [selectedImage, setSelectedImage] = useState<string>('');
     const [cartQuantity, setCartQuantity] = useState<number>(0);
@@ -34,46 +38,63 @@ export default function ProductDetailPage() {
     const params = useParams<{ id: string }>();
     const productId = useMemo(() => parseInt(params.id), [params.id]);
 
+    // Cart status is optional here: skipped for guests, silent on failure
     const refreshCartStatus = useCallback(async () => {
-        if (!productId) return;
-        const result = await getProductQuantity(productId);
-        if (result) {
-            setCartQuantity(result.quantity);
-            setIsInCart(result.inCart);
+        if (!productId || !isAuthenticated) return;
+        try {
+            const result = await getProductQuantity(productId);
+            if (result) {
+                setCartQuantity(result.quantity);
+                setIsInCart(result.inCart);
+            }
+        } catch {
+            // ignore
         }
-    }, [productId, getProductQuantity]);
+    }, [productId, isAuthenticated, getProductQuantity]);
 
     useEffect(() => {
-        const fetchData = async () => {
-            const productData = await getProductByID(productId);
-            if (productData) {
-                setProduct(productData);
-                setSelectedImage(productData.image_url);
-            }
+        if (!productId) return;
+        getProductByID(productId)
+            .then((data) => {
+                if (data) {
+                    setProduct(data);
+                    setSelectedImage(data.image_url);
+                }
+            })
+            .catch(() => {}); // "not found" state is rendered below
+    }, [getProductByID, productId]);
 
-            const cartData = await getProductQuantity(productId);
-            if (cartData) {
-                setCartQuantity(cartData.quantity);
-                setIsInCart(cartData.inCart);
-            }
-        };
+    // Initial cart status: setState only inside the promise callback (lint-safe)
+    useEffect(() => {
+        if (!productId || !isAuthenticated) return;
+        let active = true;
+        getProductQuantity(productId)
+            .then((result) => {
+                if (!active || !result) return;
+                setCartQuantity(result.quantity);
+                setIsInCart(result.inCart);
+            })
+            .catch(() => {}); // cart status is optional for this page
+        return () => { active = false; };
+    }, [productId, isAuthenticated, getProductQuantity]);
 
-        if (productId) {
-            fetchData();
-        }
-    }, [getProductByID, getProductQuantity, productId]);
-
-    // Runs a cart action and shows its error message as a toast
+    // Runs a cart action; on 401 shows toast and redirects to login
     const run = async <T,>(action: () => Promise<T>): Promise<T | null> => {
         try {
             return await action();
         } catch (err) {
-            toast.error(err instanceof Error ? err.message : "مشکل");
+            handleError(err);
             return null;
         }
     };
 
     const handleAddToCart = async () => {
+        // Known guest: skip the request and go straight to login
+        if (isAuthenticated === false) {
+            toast.warning("برای افزودن محصول به سبد خرید ابتدا وارد حساب کاربری شوید");
+            redirectToLogin();
+            return;
+        }
         const result = await run(() => addToCart(productId));
         if (result) {
             await refreshCartStatus();

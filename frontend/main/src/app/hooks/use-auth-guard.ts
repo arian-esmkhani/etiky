@@ -1,0 +1,32 @@
+import { useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { useToast } from "../ui/toast";
+import { useAuthStatus } from "../ui/auth-provider";
+import { buildAuthUrl, isUnauthorized, LOGIN_PATH } from "../lib/auth";
+
+/**
+ * Sends the user to login and remembers the current page.
+ * replace: use for pages that require auth (prevents back-button loop).
+*/
+export const useAuthGuard = () => {
+    const router = useRouter();
+    const toast = useToast();
+    const { setAuthenticated } = useAuthStatus();
+
+    const redirectToLogin = useCallback((replace = false) => {
+        const url = buildAuthUrl(LOGIN_PATH, window.location.pathname + window.location.search);
+        if (replace) router.replace(url);
+        else router.push(url);
+    }, [router]);
+
+    // Shows the hook's Persian message; on 401 also resets auth state and redirects
+    const handleError = useCallback((err: unknown, replace = false) => {
+        toast.error(err instanceof Error ? err.message : "خطای نامشخص");
+        if (isUnauthorized(err)) {
+            setAuthenticated(false);
+            redirectToLogin(replace);
+        }
+    }, [toast, setAuthenticated, redirectToLogin]);
+
+    return { redirectToLogin, handleError };
+};

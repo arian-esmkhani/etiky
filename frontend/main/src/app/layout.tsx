@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ToastProvider } from "./ui/toast";
+import { AuthProvider } from "./ui/auth-provider";
 import '@fontsource/vazirmatn'
 import { AppNav } from "./components/nav";
 
@@ -23,12 +24,14 @@ export default function RootLayout({
       </head>
       <body>
         <ToastProvider>
-          <AppNav/>
-          <main>
-            {children}
-          </main>
-          <footer>
-          </footer>
+          <AuthProvider>
+            <AppNav/>
+            <main>
+              {children}
+            </main>
+            <footer>
+            </footer>
+          </AuthProvider>
         </ToastProvider>
       </body>
     </html>

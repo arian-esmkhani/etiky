@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
@@ -9,81 +9,63 @@ import { TomanIcon } from '@/app/ui/toman';
 import { CartDto, CartRes } from '@/app/types/data-type';
 import { useToast } from '@/app/ui/toast';
 import { usePayment } from '@/app/hooks/use-payment';
+import { useAuthGuard } from '@/app/hooks/use-auth-guard';
 
 export default function CartPage() {
   const toast = useToast();
-  const { getCart, updateCartItem, removeFromCart, error: hookError } = useCart();
-    const { startPayment, loading: paymentLoading } = usePayment();
+  const { getCart, updateCartItem, removeFromCart } = useCart();
+  const { startPayment, loading: paymentLoading } = usePayment();
+  const { handleError } = useAuthGuard();
   const [cart, setCart] = useState<CartRes | null>(null);
-  const hasShownError = useRef(false);
 
+  // replace = true: cart requires login, avoid back-button loop
   const fetchCart = useCallback(async () => {
     try {
       const result = await getCart();
-      if (result) {
-        setCart(result);
-        hasShownError.current = false;
-      }
-    } catch {
-      if (hookError && !hasShownError.current) {
-        hasShownError.current = true;
-        toast.error(hookError);
-      }
+      if (result) setCart(result);
+    } catch (err) {
+      handleError(err, true);
     }
-  }, [getCart, hookError, toast]);
+  }, [getCart, handleError]);
 
+  // Initial load: setState only inside the promise callback (lint-safe)
   useEffect(() => {
-    const loadCart = async () => {
-      await fetchCart();
-    };
-    loadCart();
-  }, [fetchCart]);
+    let active = true;
+    getCart()
+      .then((result) => {
+        if (active && result) setCart(result);
+      })
+      .catch((err) => {
+        if (active) handleError(err, true);
+      });
+    return () => { active = false; };
+  }, [getCart, handleError]);
 
   const handleIncrement = async (productId: number) => {
     try {
-      const result = await updateCartItem(productId, true);
-      if (result) {
-        await fetchCart();
-      }
-    } catch {
-      if (hookError) {
-        toast.error(hookError);
-      }
-    }
-  };
-
-  const handleDecrement = async (productId: number, currentQuantity: number) => {
-    try {
-      if (currentQuantity === 1) {
-        const result = await removeFromCart(productId);
-        if (result) {
-          await fetchCart();
-          toast.info("محصول از سبد خرید کنار گذاشته شد");
-        }
-      } else {
-        const result = await updateCartItem(productId, false);
-        if (result) {
-          await fetchCart();
-        }
-      }
-    } catch {
-      if (hookError) {
-        toast.error(hookError);
-      }
+      if (await updateCartItem(productId, true)) await fetchCart();
+    } catch (err) {
+      handleError(err);
     }
   };
 
   const handleRemove = async (productId: number) => {
     try {
-      const result = await removeFromCart(productId);
-      if (result) {
+      if (await removeFromCart(productId)) {
         await fetchCart();
         toast.info("محصول از سبد خرید کنار گذاشته شد");
       }
-    } catch {
-      if (hookError) {
-        toast.error(hookError);
-      }
+    } catch (err) {
+      handleError(err);
+    }
+  };
+
+  const handleDecrement = async (productId: number, currentQuantity: number) => {
+    if (currentQuantity === 1) return handleRemove(productId);
+    try {
+      if (await updateCartItem(productId, false)) await fetchCart();
+    } catch (err) {
+      handleError(err);
     }
   };
 
@@ -94,7 +76,7 @@ export default function CartPage() {
         window.location.href = result.payment_url;
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "مشکل در اتصال به درگاه");
+      handleError(err);
     }
   };
 

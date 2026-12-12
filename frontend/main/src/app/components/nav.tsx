@@ -6,7 +6,8 @@ import { Home, Info, Dumbbell, User, ShoppingCart } from "lucide-react";
 import { HeaderBanner } from "./header-banner";
 import SearchLabel from "../ui/search-lable";
 import Image from "next/image";
-import { useAuthStatus } from '@/app/hooks/use-auth-status';
+import { useAuthStatus } from '@/app/ui/auth-provider';
+import { buildAuthUrl, LOGIN_PATH } from '@/app/lib/auth';
 import { useState, useCallback, useEffect } from "react";
 import { useFinder } from '../hooks/use-finder';
 
@@ -90,7 +91,7 @@ export function AppNav() {
               {!loading && !isAuthenticated && (
                   <>
                       <span className="text-gray-600 text-2xl hidden md:block">|</span>
-                      <Link href="/login" className="hover:text-rose-800 transition-colors
+                      <Link href={buildAuthUrl(LOGIN_PATH, pathname)} className="hover:text-rose-800 transition-colors
                       font-medium hidden md:block">
                           ثبت‌نام <span className="text-[0.7rem]">|</span> ورود
                       </Link>

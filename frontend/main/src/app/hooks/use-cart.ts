@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { cartService } from "../service/cart-service";
 import { ApiError } from "../types/api-type";
 import { CartRes, CartQuantityRes } from "../types/data-type";
+import { toHookError } from "../lib/auth";
 
 export const useCart = () => {
     const [loading, setLoading] = useState(false);
@@ -33,7 +34,7 @@ export const useCart = () => {
                     errorMessage = 'خطا در افزودن محصول به سبد خرید';
             }
             setError(errorMessage);
-            throw new Error(errorMessage);
+            throw toHookError(error.type, errorMessage);;
         } finally {
             setLoading(false);
         }
@@ -64,7 +65,7 @@ export const useCart = () => {
                     errorMessage = 'خطا در ویرایش محصول در سبد خرید';
             }
             setError(errorMessage);
-            throw new Error(errorMessage);
+            throw toHookError(error.type, errorMessage);;
         } finally {
             setLoading(false);
         }
@@ -95,7 +96,7 @@ export const useCart = () => {
                     errorMessage = 'خطا در حذف محصول از سبد خرید';
             }
             setError(errorMessage);
-            throw new Error(errorMessage);
+            throw toHookError(error.type, errorMessage);
         } finally {
             setLoading(false);
         }
@@ -123,7 +124,7 @@ export const useCart = () => {
                     errorMessage = 'خطا در دریافت سبد خرید';
             }
             setError(errorMessage);
-            throw new Error(errorMessage);
+            throw toHookError(error.type, errorMessage);
         } finally {
             setLoading(false);
         }
@@ -154,7 +155,7 @@ export const useCart = () => {
                     errorMessage = 'خطا در دریافت تعداد محصول در سبد خرید';
             }
             setError(errorMessage);
-            throw new Error(errorMessage);
+            throw toHookError(error.type, errorMessage);
         } finally {
             setLoading(false);
         }

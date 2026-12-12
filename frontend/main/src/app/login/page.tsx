@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { AppButton } from "../ui/button";
 import { AppInput } from "../ui/inpute-lable";
 import { LoginDto } from "../types/data-type";
@@ -9,19 +9,21 @@ import { useAuth } from "../hooks/use-auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "../ui/toast";
+import { useAuthStatus } from "../ui/auth-provider";
+import { buildAuthUrl, getSafeRedirect, SIGNUP_PATH } from "../lib/auth";
 
-export default function Login() {
+function LoginContent() {
     const toast = useToast();
     const router = useRouter();
     const searchParams = useSearchParams();
+    const { setAuthenticated } = useAuthStatus();
+    const { login, loading: hookLoading } = useAuth();
     const [formData, setFormData] = useState<LoginDto>({
         number: '',
         password: '',
     });
 
-    const { login, loading: hookLoading, error: hookError } = useAuth();
-
-    const from = searchParams.get('from') || '/';
+    const redirectTo = getSafeRedirect(searchParams.get('from'));
 
     const handleChange = (value: string, field: keyof LoginDto): void => {
         setFormData(prev => ({
@@ -38,11 +40,12 @@ export default function Login() {
         try {
             const result = await login(formData.number, formData.password);
             if (result) {
+                setAuthenticated(true); // Nav updates immediately, no refresh needed
                 toast.success('خوش آمدید!');
-                router.push(from || '/');
+                router.replace(redirectTo);
             }
-        } catch {
-            toast.error(hookError || "مشکل در ورود");
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "مشکل در ورود");
         }
     };
 
@@ -78,8 +81,16 @@ export default function Login() {
                 <AppButton className="mx-1" size="lg" onClick={handleSubmit} disabled={hookLoading}>
                     {hookLoading ? 'در حال ورود...' : 'ورود'}
                 </AppButton>                
-                <span className="pt-8 pl-3">حساب کاربری ندارید؟<Link href="/signup" className="text-cyan-900">  ثبت نام</Link></span>
+                <span className="pt-8 pl-3">حساب کاربری ندارید؟<Link href={buildAuthUrl(SIGNUP_PATH, redirectTo)} className="text-cyan-900">  ثبت نام</Link></span>
             </div>
         </div>
     )
+}
+
+export default function Login() {
+    return (
+        <Suspense fallback={null}>
+            <LoginContent />
+        </Suspense>
+    );
 }
