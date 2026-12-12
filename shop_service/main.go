@@ -84,9 +84,12 @@ func main() {
 	articleService := service.NewArticleService(articleRepo)
 	articleHandler := handler.NewArticleHandler(articleService)
 
+	orderService := service.NewOrderService(repo.NewOrderManageRepo(db))
+	orderHandler := handler.NewOrderHandler(orderService)
+
 	// Register all API routes with the configured handler
 	routes.SetupAPIRoutes(app, sliderHandler, finderHandler, userHandler, productHandler,
-		cartHandler, paymentHandler, articleHandler, jwt)
+		cartHandler, paymentHandler, articleHandler, orderHandler, jwt)
 
     // Expose Prometheus-style metrics endpoint
     app.Get("/metrics", monitor.New(monitor.Config{

@@ -62,7 +62,7 @@ func (s *paymentService) VerifyPayment(ctx context.Context, userId uint64,
 		return nil, ErrPaymentForbidden
 	}
 
-	if order.Status == "paid" {
+	if order.Status != "pending" && order.Status != "failed" {
 		return &dto.VerifyRes{Success: true, OrderID: order.ID}, nil
 	}
 

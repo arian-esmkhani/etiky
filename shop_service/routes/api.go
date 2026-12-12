@@ -14,7 +14,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	finderHandler *handler.FinderHandler, userHandler *handler.UserHandler,
 	productHandler *handler.ProductHandler, cartHandler *handler.CartHandler,
 	paymentHandler *handler.PaymentHandler, articleHandler *handler.ArticleHandler,
-	jwt *helper.JWT) {
+	orderHandler *handler.OrderHandler, jwt *helper.JWT) {
 
 	api := app.Group("/api",
 		middleware.Compression(),
@@ -73,6 +73,13 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	admin.Patch("/article/:id/soft", articleHandler.SoftDeleteArticle)
 	admin.Patch("/article/:id/restore", articleHandler.RestoreArticle)
 	admin.Delete("/article/:id/permanent", articleHandler.HardDeleteArticle)
+	admin.Get("/order", orderHandler.ListOrders)
+	admin.Get("/order/:id", orderHandler.GetOrder)
+	admin.Patch("/order/:id/status", orderHandler.UpdateStatus)
+
+	address := api.Group("/address", middleware.Auth(jwt), middleware.DefaultLimiter())
+	address.Get("", orderHandler.GetAddress)
+	address.Post("", orderHandler.SaveAddress)
 
 	// Product routes
 	product := api.Group("/product", middleware.DefaultLimiter())

@@ -25,70 +25,49 @@ var (
 )
 
 func (r *orderRepo) CreateFromCart(ctx context.Context, userId uint64) (*dto.OrderDto, error) {
-	tx, err := r.db.Begin(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("failed to begin tx: %v", err)
-	}
-	defer tx.Rollback(ctx)
+	order := &dto.OrderDto{UserID: userId, Status: "pending"}
 
-	// Price is always recalculated from products table, never trusted from the client
-	rows, err := tx.Query(ctx, `
-		SELECT c.product_id, c.quantity,
-			(p.price * (100 - p.discount) / 100)::BIGINT AS unit_price
-		FROM carts c
-		JOIN products p ON p.id = c.product_id
-		WHERE c.user_id = $1 AND p.deleted_at IS NULL
-	`, userId)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read cart: %v", err)
-	}
-
-	type item struct {
-		productID uint64
-		quantity  uint16
-		unitPrice uint64
-	}
-	var items []item
-	var total uint64
-	for rows.Next() {
-		var it item
-		if err := rows.Scan(&it.productID, &it.quantity, &it.unitPrice); err != nil {
-			rows.Close()
-			return nil, fmt.Errorf("failed to scan cart item: %v", err)
+	err := pgx.BeginTxFunc(ctx, r.db, pgx.TxOptions{IsoLevel: pgx.RepeatableRead}, func(tx pgx.Tx) error {
+		var shipping dto.Address
+		err := tx.QueryRow(ctx, `SELECT data FROM user_addresses WHERE user_id = $1`, userId).Scan(&shipping)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNoAddress
 		}
-		total += it.unitPrice * uint64(it.quantity)
-		items = append(items, it)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("cart rows error: %v", err)
-	}
-
-	if len(items) == 0 || total == 0 {
-		return nil, ErrEmptyCart
-	}
-
-	order := &dto.OrderDto{UserID: userId, Amount: total, Status: "pending"}
-	err = tx.QueryRow(ctx,
-		`INSERT INTO orders (user_id, amount) VALUES ($1, $2) RETURNING id`,
-		userId, total,
-	).Scan(&order.ID)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create order: %v", err)
-	}
-
-	for _, it := range items {
-		_, err := tx.Exec(ctx,
-			`INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES ($1, $2, $3, $4)`,
-			order.ID, it.productID, it.quantity, it.unitPrice,
-		)
 		if err != nil {
-			return nil, fmt.Errorf("failed to create order item: %v", err)
+			return fmt.Errorf("failed to read address: %w", err)
 		}
-	}
 
-	if err := tx.Commit(ctx); err != nil {
-		return nil, fmt.Errorf("failed to commit order: %v", err)
+		// Price is always recalculated from products table, never trusted from the client
+		err = tx.QueryRow(ctx, `
+			INSERT INTO orders (user_id, amount, shipping)
+			SELECT $1::bigint, SUM((p.price * (100 - p.discount) / 100)::BIGINT * c.quantity), $2::jsonb
+			FROM carts c JOIN products p ON p.id = c.product_id
+			WHERE c.user_id = $1 AND p.deleted_at IS NULL
+			HAVING SUM((p.price * (100 - p.discount) / 100)::BIGINT * c.quantity) > 0
+			RETURNING id, amount
+		`, userId, shipping).Scan(&order.ID, &order.Amount)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrEmptyCart
+		}
+		if err != nil {
+			return fmt.Errorf("failed to create order: %w", err)
+		}
+
+		_, err = tx.Exec(ctx, `
+			INSERT INTO order_items (order_id, product_id, product_name, quantity,
+				original_price, discount, unit_price)
+			SELECT $1::bigint, p.id, p.name, c.quantity, p.price, p.discount,
+				(p.price * (100 - p.discount) / 100)::BIGINT
+			FROM carts c JOIN products p ON p.id = c.product_id
+			WHERE c.user_id = $2 AND p.deleted_at IS NULL
+		`, order.ID, userId)
+		if err != nil {
+			return fmt.Errorf("failed to create order items: %w", err)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
 	}
 	return order, nil
 }
@@ -137,6 +116,9 @@ func (r *orderRepo) MarkPaid(ctx context.Context, orderId uint64, refId int64) e
 			return err
 		}
 		for _, it := range items {
+			if err := snapshotItem(ctx, tx, orderId, it.ProductID); err != nil {
+				return err
+			}
 			if err := consumeReservation(ctx, tx, userId, it); err != nil {
 				return err
 			}
@@ -206,6 +188,24 @@ func (r *orderRepo) MarkFailed(ctx context.Context, orderId uint64) error {
 		`UPDATE orders SET status = 'failed' WHERE id = $1 AND status = 'pending'`, orderId)
 	if err != nil {
 		return fmt.Errorf("failed to mark order failed: %v", err)
+	}
+	return nil
+}
+
+// snapshotItem stores physical stock (free + reserved) and sales count before this sale.
+func snapshotItem(ctx context.Context, tx pgx.Tx, orderId, productID uint64) error {
+	if err := lockProduct(ctx, tx, productID); err != nil {
+		return err
+	}
+	_, err := tx.Exec(ctx, `
+		UPDATE order_items oi
+		SET stock_at_sale = p.count + COALESCE((SELECT SUM(quantity) FROM carts WHERE product_id = p.id), 0),
+			sales_at_sale = p.sales_count
+		FROM products p
+		WHERE oi.order_id = $1 AND oi.product_id = $2 AND p.id = oi.product_id
+	`, orderId, productID)
+	if err != nil {
+		return fmt.Errorf("failed to snapshot order item: %w", err)
 	}
 	return nil
 }

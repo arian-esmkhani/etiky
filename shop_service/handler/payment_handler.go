@@ -38,6 +38,9 @@ func (h *PaymentHandler) StartPayment(c *fiber.Ctx) error {
 		if errors.Is(err, repo.ErrEmptyCart) {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "cart is empty"})
 		}
+		if errors.Is(err, repo.ErrNoAddress) {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": err.Error()})
+		}
 		log.Errorf("Failed to start payment: user_id=%d, error=%v", userId, err)
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"message": internalServerErrorMassage,
