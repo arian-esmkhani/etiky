@@ -2,6 +2,8 @@ package handler
 
 import (
 	"context"
+	"errors"
+	"fiber-app/repo"
 	"fiber-app/service"
 	"strconv"
 	"time"
@@ -52,9 +54,7 @@ func (h *CartHandler) AddToCart(c *fiber.Ctx) error {
 	// Call service
 	err = h.service.Add(ctx, userId, productId)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"message": internalServerErrorMassage,
-		})
+		return cartErrorResponse(c, err)
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(fiber.Map{
@@ -112,9 +112,7 @@ func (h *CartHandler) UpdateCartItem(c *fiber.Ctx) error {
 	// Call service
 	err = h.service.Update(ctx, userId, productId, *req.Status)
 	if err != nil {
-		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
-			"message": internalServerErrorMassage,
-		})
+		return cartErrorResponse(c, err)
 	}
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
@@ -239,4 +237,11 @@ func (h *CartHandler) GetProductQuantity(c *fiber.Ctx) error {
         "quantity":  quantity,
         "inCart":    quantity > 0,
     })
+}
+
+func cartErrorResponse(c *fiber.Ctx, err error) error {
+	if errors.Is(err, repo.ErrOutOfStock) {
+		return c.Status(fiber.StatusConflict).JSON(fiber.Map{"message": "insufficient stock"})
+	}
+	return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"message": internalServerErrorMassage})
 }

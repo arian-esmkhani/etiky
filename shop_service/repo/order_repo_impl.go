@@ -37,7 +37,7 @@ func (r *orderRepo) CreateFromCart(ctx context.Context, userId uint64) (*dto.Ord
 			(p.price * (100 - p.discount) / 100)::BIGINT AS unit_price
 		FROM carts c
 		JOIN products p ON p.id = c.product_id
-		WHERE c.user_id = $1 AND p.deleted_at IS NULL AND p.count >= c.quantity
+		WHERE c.user_id = $1 AND p.deleted_at IS NULL
 	`, userId)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read cart: %v", err)
@@ -117,50 +117,88 @@ func (r *orderRepo) FindByAuthority(ctx context.Context, authority string) (*dto
 }
 
 func (r *orderRepo) MarkPaid(ctx context.Context, orderId uint64, refId int64) error {
-	tx, err := r.db.Begin(ctx)
-	if err != nil {
-		return fmt.Errorf("failed to begin tx: %v", err)
-	}
-	defer tx.Rollback(ctx)
-
-	// Only pending orders can be paid (idempotent against double callbacks)
-	var userId uint64
-	err = tx.QueryRow(ctx, `
-		UPDATE orders SET status = 'paid', ref_id = $1, paid_at = NOW()
-		WHERE id = $2 AND status = 'pending'
-		RETURNING user_id
-	`, refId, orderId).Scan(&userId)
-	if err != nil {
+	return pgx.BeginFunc(ctx, r.db, func(tx pgx.Tx) error {
+		// Only pending orders can be paid (idempotent against double callbacks)
+		var userId uint64
+		err := tx.QueryRow(ctx, `
+			UPDATE orders SET status = 'paid', ref_id = $1, paid_at = NOW()
+			WHERE id = $2 AND status = 'pending'
+			RETURNING user_id
+		`, refId, orderId).Scan(&userId)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil // already processed
 		}
-		return fmt.Errorf("failed to mark order paid: %v", err)
-	}
+		if err != nil {
+			return fmt.Errorf("failed to mark order paid: %w", err)
+		}
 
-	tag, err := tx.Exec(ctx, `
-		UPDATE products p
-		SET count = p.count - oi.quantity,
-			sales_count = p.sales_count + oi.quantity
-		FROM order_items oi
-		WHERE oi.order_id = $1 AND p.id = oi.product_id AND p.count >= oi.quantity
-	`, orderId)
+		items, err := orderItems(ctx, tx, orderId)
+		if err != nil {
+			return err
+		}
+		for _, it := range items {
+			if err := consumeReservation(ctx, tx, userId, it); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+type paidItem struct {
+	ProductID uint64
+	Quantity  uint16
+}
+
+func orderItems(ctx context.Context, tx pgx.Tx, orderId uint64) ([]paidItem, error) {
+	rows, err := tx.Query(ctx,
+		`SELECT product_id, quantity FROM order_items WHERE order_id = $1 ORDER BY product_id`, orderId)
 	if err != nil {
-		return fmt.Errorf("failed to update stock: %v", err)
+		return nil, fmt.Errorf("failed to read order items: %w", err)
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[paidItem])
+}
+
+// consumeReservation turns reserved cart quantity into a sale.
+// If the reservation shrank during payment, the shortage is taken from free stock.
+func consumeReservation(ctx context.Context, tx pgx.Tx, userId uint64, it paidItem) error {
+	if err := lockProduct(ctx, tx, it.ProductID); err != nil {
+		return err
 	}
 
-	var itemCount int64
-	if err := tx.QueryRow(ctx, `SELECT COUNT(*) FROM order_items WHERE order_id = $1`, orderId).Scan(&itemCount); err != nil {
-		return fmt.Errorf("failed to count order items: %v", err)
+	var reserved uint16
+	err := tx.QueryRow(ctx,
+		`SELECT quantity FROM carts WHERE user_id = $1 AND product_id = $2 FOR UPDATE`,
+		userId, it.ProductID,
+	).Scan(&reserved)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return fmt.Errorf("failed to read reservation: %w", err)
 	}
-	if tag.RowsAffected() != itemCount {
+
+	used := min(reserved, it.Quantity)
+	tag, err := tx.Exec(ctx, `
+		UPDATE products SET count = count - $1, sales_count = sales_count + $2
+		WHERE id = $3 AND count >= $1
+	`, it.Quantity-used, it.Quantity, it.ProductID)
+	if err != nil {
+		return fmt.Errorf("failed to update stock: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
 		return ErrOutOfStock
 	}
 
-	if _, err := tx.Exec(ctx, `DELETE FROM carts WHERE user_id = $1`, userId); err != nil {
-		return fmt.Errorf("failed to clear cart: %v", err)
+	if reserved > used {
+		_, err = tx.Exec(ctx,
+			`UPDATE carts SET quantity = quantity - $3 WHERE user_id = $1 AND product_id = $2`,
+			userId, it.ProductID, used)
+	} else {
+		_, err = tx.Exec(ctx,
+			`DELETE FROM carts WHERE user_id = $1 AND product_id = $2`, userId, it.ProductID)
 	}
-
-	return tx.Commit(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to consume reservation: %w", err)
+	}
+	return nil
 }
 
 func (r *orderRepo) MarkFailed(ctx context.Context, orderId uint64) error {
