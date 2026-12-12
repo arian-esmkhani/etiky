@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { productService } from "../service/product-service";
 import { ApiError } from "../types/api-type";
-import { ProductDto } from "../types/data-type";
+import { AdminProductDetail, ProductDto } from "../types/data-type";
 
 export const useProduct = () => {
     const [loading, setLoading] = useState(false);
@@ -237,6 +237,22 @@ export const useProduct = () => {
         }
     }, []);
 
+    const getAdminProductByID = useCallback(async (id: number): Promise<AdminProductDetail | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.GetAdminProductByID(id);
+        } catch (err) {
+            const errorMessage = (err as ApiError).type === 'NOT_FOUND'
+                ? 'محصول مورد نظر یافت نشد'
+                : 'خطا در دریافت محصول';
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
     return {
         loading,
         error,
@@ -248,5 +264,6 @@ export const useProduct = () => {
         addProductImages,
         removeProductImages,
         getProductByID,
+        getAdminProductByID,
     };
 };

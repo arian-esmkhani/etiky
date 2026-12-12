@@ -246,6 +246,8 @@ export interface AdminOrderList {
 }
 
 // admin products
+export type AdminProductState = '' | 'active' | 'deleted';
+
 export interface AdminProductSummary {
     id: number;
     name: string;
@@ -255,6 +257,11 @@ export interface AdminProductSummary {
     discount: number;
     final_price: number;
     count: number;
+    is_deleted: boolean;
+}
+
+export interface AdminProductDetail extends ProductDto {
+    is_deleted: boolean;
 }
 
 export interface AdminProductList {

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { productService } from "../service/product-service";
 import { ApiError } from "../types/api-type";
-import { AdminProductList } from "../types/data-type";
+import { AdminProductList, AdminProductState } from "../types/data-type";
 
 interface SearchQuery {
     q: string;
     page: number;
+    state: AdminProductState;
 }
 
 interface SearchResult {
@@ -21,12 +22,12 @@ const MESSAGES: Partial<Record<ApiError['type'], string>> = {
 };
 
 export const useProductSearch = () => {
-    const [query, setQuery] = useState<SearchQuery>({ q: "", page: 0 });
+    const [query, setQuery] = useState<SearchQuery>({ q: "", page: 0, state: "" });
     const [result, setResult] = useState<SearchResult | null>(null);
 
     useEffect(() => {
         let active = true;
-        productService.SearchProducts(query.q, query.page)
+        productService.SearchProducts(query.q, query.page, query.state)
             .then((data) => {
                 if (active) setResult({ query, data, error: null });
             })
@@ -37,7 +38,9 @@ export const useProductSearch = () => {
         return () => { active = false; };
     }, [query]);
 
-    const search = useCallback((q: string) => setQuery({ q, page: 0 }), []);
+    const search = useCallback((q: string) => setQuery((prev) => ({ ...prev, q, page: 0 })), []);
+    const setStateFilter = useCallback((state: AdminProductState) =>
+        setQuery((prev) => ({ ...prev, state, page: 0 })), []);
     const setPage = useCallback((page: number) => setQuery((prev) => ({ ...prev, page })), []);
     const reload = useCallback(() => setQuery((prev) => ({ ...prev })), []);
 
@@ -46,7 +49,9 @@ export const useProductSearch = () => {
         error: result?.error ?? null,
         loading: result?.query !== query,
         page: query.page,
+        state: query.state,
         search,
+        setStateFilter,
         setPage,
         reload,
     };

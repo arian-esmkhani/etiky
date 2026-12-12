@@ -1,4 +1,4 @@
-import { AdminProductList, ProductDto } from "../types/data-type";
+import { AdminProductDetail, AdminProductList, AdminProductState, ProductDto } from "../types/data-type";
 
 export const productService = {
     // Admin routes
@@ -90,10 +90,20 @@ export const productService = {
         return response.json();
     },
 
-    async SearchProducts(q: string, page: number): Promise<AdminProductList> {
+    async GetAdminProductByID(id: number): Promise<AdminProductDetail> {
+        const url = new URL(`/api/admin/product/${id}`, window.location.origin);
+        const response = await fetch(url.toString(), { method: 'GET' });
+
+        checkProductResponse(response);
+
+        return response.json();
+    },
+
+    async SearchProducts(q: string, page: number, state: AdminProductState): Promise<AdminProductList> {
         const url = new URL(`/api/admin/product`, window.location.origin);
         url.searchParams.append('page', String(page));
         if (q) url.searchParams.append('q', q);
+        if (state) url.searchParams.append('state', state);
         const response = await fetch(url.toString(), { method: 'GET' });
 
         checkProductResponse(response);

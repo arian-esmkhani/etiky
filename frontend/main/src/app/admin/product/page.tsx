@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useProduct } from "@/app/hooks/use-product";
 import { useProductSearch } from "@/app/hooks/use-product-search";
-import { ProductDto } from "@/app/types/data-type";
+import { AdminProductDetail } from "@/app/types/data-type";
 import { useToast } from "@/app/ui/toast";
 import { AppButton } from "@/app/ui/button";
 import { ProductSearch } from "@/app/components/admin/product-search";
@@ -22,9 +22,11 @@ type Mode = 'list' | 'view' | 'create' | 'edit';
 export default function AdminProductPage() {
     const {
         loading,
-        getProductByID,
+        getAdminProductByID,
         createProduct,
         updateProduct,
+        softDeleteProduct,
+        restoreProduct,
         hardDeleteProduct,
         addProductImages,
         removeProductImages,
@@ -32,7 +34,7 @@ export default function AdminProductPage() {
     const list = useProductSearch();
     const toast = useToast();
     const [mode, setMode] = useState<Mode>('list');
-    const [product, setProduct] = useState<ProductDto | null>(null);
+    const [product, setProduct] = useState<AdminProductDetail | null>(null);
 
     // Runs a hook action and shows its error message as a toast
     const run = async <T,>(action: () => Promise<T>): Promise<T | null> => {
@@ -50,7 +52,7 @@ export default function AdminProductPage() {
     };
 
     const loadProduct = async (id: number) => {
-        const data = await run(() => getProductByID(id));
+        const data = await run(() => getAdminProductByID(id));
         if (data) {
             setProduct(data);
             setMode('view');
@@ -78,6 +80,17 @@ export default function AdminProductPage() {
             toast.success("محصول با موفقیت ویرایش شد");
             list.reload();
             await loadProduct(product.id);
+        }
+    };
+
+    const handleToggleDeleted = async () => {
+        if (!product) return;
+        const { id, is_deleted } = product;
+        const res = await run(() => (is_deleted ? restoreProduct(id) : softDeleteProduct(id)));
+        if (res) {
+            toast.success(is_deleted ? "محصول بازگردانی شد" : "محصول به صورت موقت حذف شد");
+            list.reload();
+            await loadProduct(id);
         }
     };
 
@@ -124,7 +137,9 @@ export default function AdminProductPage() {
 
             <ProductSearch
                 loading={list.loading}
+                state={list.state}
                 onSearch={handleSearch}
+                onStateChange={(state) => { list.setStateFilter(state); showList(); }}
                 onCreate={() => { setProduct(null); setMode('create'); }}
             />
 
@@ -162,14 +177,17 @@ export default function AdminProductPage() {
                         product={product}
                         loading={loading}
                         onEdit={() => setMode('edit')}
+                        onToggleDeleted={handleToggleDeleted}
                         onDelete={handleDelete}
                     />
-                    <ProductGallery
-                        images={product.images}
-                        loading={loading}
-                        onAdd={handleAddImages}
-                        onRemove={handleRemoveImage}
-                    />
+                    {!product.is_deleted && (
+                        <ProductGallery
+                            images={product.images}
+                            loading={loading}
+                            onAdd={handleAddImages}
+                            onRemove={handleRemoveImage}
+                        />
+                    )}
                 </>
             )}
         </div>

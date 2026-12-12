@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ProductDto } from "@/app/types/data-type";
+import { AdminProductDetail } from "@/app/types/data-type";
 import { AppButton } from "@/app/ui/button";
 import { TomanIcon } from "@/app/ui/toman";
 
 interface ProductDetailsProps {
-    product: ProductDto;
+    product: AdminProductDetail;
     loading?: boolean;
     onEdit: () => void;
+    onToggleDeleted: () => void;
     onDelete: () => void;
 }
 
@@ -22,7 +23,9 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
     );
 }
 
-export function ProductDetails({ product, loading = false, onEdit, onDelete }: ProductDetailsProps) {
+export function ProductDetails({
+    product, loading = false, onEdit, onToggleDeleted, onDelete,
+}: ProductDetailsProps) {
     const [confirming, setConfirming] = useState(false);
 
     return (
@@ -37,6 +40,7 @@ export function ProductDetails({ product, loading = false, onEdit, onDelete }: P
             />
             <div className="flex-1">
             <h2 className="text-lg font-bold text-gray-800 mb-2">{product.name}</h2>
+            <InfoRow label="وضعیت">{product.is_deleted ? "حذف موقت شده" : "فعال"}</InfoRow>
             <InfoRow label="شناسه">{product.id.toLocaleString('fa-IR')}</InfoRow>
             <InfoRow label="برند">{product.mark}</InfoRow>
             <InfoRow label="قیمت">
@@ -57,7 +61,12 @@ export function ProductDetails({ product, loading = false, onEdit, onDelete }: P
         </div>
 
         <div className="flex items-center gap-2 mt-6">
-            <AppButton size="lg" onClick={onEdit} disabled={loading}>ویرایش</AppButton>
+            {!product.is_deleted && (
+                <AppButton size="lg" onClick={onEdit} disabled={loading}>ویرایش</AppButton>
+            )}
+            <AppButton size="lg" tone="secondary" onClick={onToggleDeleted} disabled={loading}>
+                {product.is_deleted ? "بازگردانی" : "حذف موقت"}
+            </AppButton>
             {!confirming ? (
             <AppButton size="lg" tone="secondary" onClick={() => setConfirming(true)} disabled={loading}>
                 حذف دائمی

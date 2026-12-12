@@ -4,6 +4,7 @@ import Image from "next/image";
 import { AdminProductList } from "@/app/types/data-type";
 import { Pagination } from "@/app/ui/pagination";
 import { TomanIcon } from "@/app/ui/toman";
+import { cn } from "@/app/lib/utils";
 
 interface ProductListProps {
     data: AdminProductList | null;
@@ -31,18 +32,28 @@ export function ProductList({ data, error, loading = false, page, onSelect, onPa
                         <button
                             key={p.id}
                             onClick={() => onSelect(p.id)}
-                            className="w-full flex items-center gap-3 p-3 text-right border-b border-gray-100
-                            last:border-0 hover:bg-gray-50 transition-colors"
+                            className={cn(
+                                "w-full flex items-center gap-3 p-3 text-right border-b border-gray-100",
+                                "last:border-0 hover:bg-gray-50 transition-colors",
+                                p.is_deleted && "bg-gray-100"
+                            )}
                         >
                             <Image
                                 src={`/api${p.image_url}`}
                                 alt={p.name}
                                 width={56}
                                 height={56}
-                                className="w-14 h-14 rounded-lg object-cover shrink-0"
+                                className={cn("w-14 h-14 rounded-lg object-cover shrink-0", p.is_deleted && "grayscale")}
                             />
                             <span className="flex-1 min-w-0">
-                                <span className="block text-sm font-medium text-gray-800 line-clamp-1">{p.name}</span>
+                                <span className="block text-sm font-medium text-gray-800 line-clamp-1">
+                                    {p.is_deleted && (
+                                        <span className="text-[11px] px-2 py-0.5 ml-2 rounded-full bg-gray-200 text-gray-600">
+                                            حذف شده
+                                        </span>
+                                    )}
+                                    {p.name}
+                                </span>
                                 <span className="block text-xs text-gray-400">
                                     شناسه {p.id.toLocaleString('fa-IR')} · {p.mark}
                                 </span>
