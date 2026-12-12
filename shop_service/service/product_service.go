@@ -16,4 +16,5 @@ type IProductService interface {
 	GetProductByID(ctx context.Context, id uint64) (*dto.ProductDto, error)
 	AddProductImages(ctx context.Context, id uint64, files []*multipart.FileHeader) error
 	RemoveProductImages(ctx context.Context, id uint64, imagePaths []string) error
+	SearchProducts(ctx context.Context, q string, page uint8) (dto.AdminProductList, error)
 }

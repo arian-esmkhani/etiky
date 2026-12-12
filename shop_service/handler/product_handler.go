@@ -4,11 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"fiber-app/dto"
+	"fiber-app/helper"
 	"fiber-app/service"
 	"mime/multipart"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/log"
@@ -21,6 +24,8 @@ type ProductHandler struct {
 func NewProductHandler(service service.IProductService) *ProductHandler {
 	return &ProductHandler{service: service}
 }
+
+const maxSearchLength = 190
 
 func (h *ProductHandler) CreateProduct(c *fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.UserContext(), 3*time.Second)
@@ -444,4 +449,22 @@ func (h *ProductHandler) RemoveProductImages(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"message": "Product images removed successfully",
 	})
+}
+
+func (h *ProductHandler) SearchProducts(c *fiber.Ctx) error {
+	ctx, cancel := context.WithTimeout(c.UserContext(), 3*time.Second)
+	defer cancel()
+
+	q := strings.TrimSpace(c.Query("q"))
+	if utf8.RuneCountInString(q) > maxSearchLength {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid query"})
+	}
+
+	res, err := h.service.SearchProducts(ctx, q, helper.GetPage(c))
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": internalServerErrorMassage,
+		})
+	}
+	return c.Status(fiber.StatusOK).JSON(res)
 }

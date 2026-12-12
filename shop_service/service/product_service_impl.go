@@ -350,3 +350,14 @@ func (s *productService) deleteImage(imagePath string) {
 		log.Warnf("Failed to delete image: %s, error: %v", physicalPath, err)
 	}
 }
+
+func (s *productService) SearchProducts(ctx context.Context, q string,
+	page uint8) (dto.AdminProductList, error) {
+
+	res, err := s.repo.Search(ctx, q, page)
+	if err != nil {
+		log.Errorf("Failed to search products (query: %s, page: %d): %v", q, page, err)
+		return dto.AdminProductList{}, err
+	}
+	return res, nil
+}

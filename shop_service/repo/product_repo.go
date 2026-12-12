@@ -16,4 +16,5 @@ type IProductRepo interface {
 	GetProductImages(ctx context.Context, id uint64) (string, []string, error)
 	UpdateGallery(ctx context.Context, id uint64, images []string) error
 	UpdatePricesByPercent(ctx context.Context, percent float64) error
+	Search(ctx context.Context, q string, page uint8) (dto.AdminProductList, error)
 }

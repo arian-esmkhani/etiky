@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fiber-app/dto"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v2/log"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -21,6 +23,41 @@ func NewProductRepo(db *pgxpool.Pool) IProductRepo {
 }
 
 var errProductNotFound error = errors.New("Product not found or already deleted")
+
+const adminProductPageSize = 15
+
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+// Search matches id, name, mark, tags and features. Out of stock products are included.
+func (r *productRepo) Search(ctx context.Context, q string, page uint8) (dto.AdminProductList, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT id, name, image_url, mark, price, COALESCE(discount, 0),
+			(price * (100 - COALESCE(discount, 0)) / 100)::BIGINT, COALESCE(count, 0)
+		FROM products
+		WHERE deleted_at IS NULL
+			AND ($1 = '' OR id::text = $1
+				OR name ILIKE '%' || $2 || '%'
+				OR mark ILIKE '%' || $2 || '%'
+				OR EXISTS (SELECT 1 FROM unnest(tags) AS t WHERE t ILIKE '%' || $2 || '%')
+				OR EXISTS (SELECT 1 FROM unnest(features) AS f WHERE f ILIKE '%' || $2 || '%'))
+		ORDER BY id DESC
+		LIMIT $3 OFFSET $4
+	`, q, likeEscaper.Replace(q), adminProductPageSize+1, int(page)*adminProductPageSize)
+	if err != nil {
+		return dto.AdminProductList{}, fmt.Errorf("failed to search products: %w", err)
+	}
+
+	products, err := pgx.CollectRows(rows, pgx.RowToStructByPos[dto.AdminProductSummary])
+	if err != nil {
+		return dto.AdminProductList{}, fmt.Errorf("failed to scan products: %w", err)
+	}
+
+	hasNext := len(products) > adminProductPageSize
+	if hasNext {
+		products = products[:adminProductPageSize]
+	}
+	return dto.AdminProductList{Products: products, HasNext: hasNext}, nil
+}
 
 func (r *productRepo) Create(ctx context.Context, product dto.NewProductDto) error {
 	query := `
