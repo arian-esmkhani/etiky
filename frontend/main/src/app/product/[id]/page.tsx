@@ -12,6 +12,7 @@ import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { ProductGallery } from "@/app/components/product/product-gallery";
 import { ProductInfo } from "@/app/components/product/product-info";
 import { ProductCartAction } from "@/app/components/product/product-cart-action";
+import { OutOfStockError } from "@/app/lib/auth";
 
 const GUARANTEES = [
     { icon: Truck, label: "ارسال رایگان" },
@@ -52,6 +53,14 @@ export default function ProductDetailPage() {
         }
     }, [productId, isAuthenticated, getProductQuantity]);
 
+    const refreshAll = useCallback(async () => {
+        const [, data] = await Promise.all([
+            refreshCartStatus(),
+            getProductByID(productId).catch(() => null),
+        ]);
+        if (data) setProduct(data);
+    }, [refreshCartStatus, getProductByID, productId]);
+
     useEffect(() => {
         if (!productId) return;
         getProductByID(productId)
@@ -80,13 +89,14 @@ export default function ProductDetailPage() {
 
     // Runs a cart action; on 401 shows toast and redirects to login
     const run = async <T,>(action: () => Promise<T>): Promise<T | null> => {
-        try {
-            return await action();
-        } catch (err) {
-            handleError(err);
-            return null;
-        }
-    };
+    try {
+        return await action();
+    } catch (err) {
+        handleError(err);
+        if (err instanceof OutOfStockError) await refreshAll();
+        return null;
+    }
+};
 
     const handleAddToCart = async () => {
         // Known guest: skip the request and go straight to login
@@ -97,26 +107,26 @@ export default function ProductDetailPage() {
         }
         const result = await run(() => addToCart(productId));
         if (result) {
-            await refreshCartStatus();
+            await refreshAll()
             toast.success("با موفقیت به سبد خرید افزوده شد");
         }
     };
 
     const handleIncrement = async () => {
         const result = await run(() => updateCartItem(productId, true));
-        if (result) await refreshCartStatus();
+        if (result) await refreshAll();
     };
 
     const handleDecrement = async () => {
         if (cartQuantity === 1) {
             const result = await run(() => removeFromCart(productId));
             if (result) {
-                await refreshCartStatus();
+                await await refreshAll();
                 toast.info("محصول از سبد خرید کنار گذاشته شد");
             }
         } else if (cartQuantity > 1) {
             const result = await run(() => updateCartItem(productId, false));
-            if (result) await refreshCartStatus();
+            if (result) await refreshAll();
         }
     };
 

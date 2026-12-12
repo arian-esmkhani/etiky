@@ -42,11 +42,12 @@ export default function CartPage() {
   }, [getCart, handleError]);
 
   const handleIncrement = async (productId: number) => {
-    try {
-      if (await updateCartItem(productId, true)) await fetchCart();
-    } catch (err) {
-      handleError(err);
-    }
+      try {
+          if (await updateCartItem(productId, true)) await fetchCart();
+      } catch (err) {
+          handleError(err);
+          await fetchCart(); // show the latest stock
+      }
   };
 
   const handleRemove = async (productId: number) => {
@@ -248,8 +249,9 @@ export default function CartPage() {
                           {item.quantity}
                         </span>
                         <button
-                          onClick={() => handleIncrement(item.product_id)}
-                          className="p-2 hover:bg-gray-200 transition-colors"
+                            onClick={() => handleIncrement(item.product_id)}
+                            disabled={item.count === 0}
+                            className="p-2 hover:bg-gray-200 transition-colors disabled:opacity-50"
                         >
                           <Plus className="w-4 h-4" />
                         </button>

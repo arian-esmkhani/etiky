@@ -102,6 +102,11 @@ function checkCartResponse(response: Response): void {
                     type: 'INTERNAL_SERVER_ERROR'
                 };
 
+            case 409:
+                throw {
+                    type: 'CONFLICT_ERROR'
+                };
+
             case 404:
                 throw {
                     type: 'NOT_FOUND'

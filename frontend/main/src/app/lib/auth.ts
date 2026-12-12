@@ -13,8 +13,19 @@ export class UnauthorizedError extends Error {
     }
 }
 
-export const toHookError = (type: ApiError['type'] | undefined, message: string): Error =>
-    type === 'UNAUTHORIZED' ? new UnauthorizedError(message) : new Error(message);
+// Someone else reserved the last items first
+export class OutOfStockError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "OutOfStockError";
+    }
+}
+
+export const toHookError = (type: ApiError['type'] | undefined, message: string): Error => {
+    if (type === 'UNAUTHORIZED') return new UnauthorizedError(message);
+    if (type === 'CONFLICT_ERROR') return new OutOfStockError(message);
+    return new Error(message);
+};
 
 export const isUnauthorized = (err: unknown): err is UnauthorizedError =>
     err instanceof UnauthorizedError;

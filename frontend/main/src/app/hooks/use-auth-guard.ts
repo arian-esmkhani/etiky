@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../ui/toast";
 import { useAuthStatus } from "../ui/auth-provider";
-import { buildAuthUrl, isUnauthorized, LOGIN_PATH } from "../lib/auth";
+import { buildAuthUrl, isUnauthorized, LOGIN_PATH, OutOfStockError } from "../lib/auth";
 
 /**
  * Sends the user to login and remembers the current page.
@@ -21,12 +21,16 @@ export const useAuthGuard = () => {
 
     // Shows the hook's Persian message; on 401 also resets auth state and redirects
     const handleError = useCallback((err: unknown, replace = false) => {
-        toast.error(err instanceof Error ? err.message : "خطای نامشخص");
-        if (isUnauthorized(err)) {
-            setAuthenticated(false);
-            redirectToLogin(replace);
-        }
-    }, [toast, setAuthenticated, redirectToLogin]);
+    if (err instanceof OutOfStockError) {
+        toast.info(err.message, "دیر رسیدید!");
+        return;
+    }
+    toast.error(err instanceof Error ? err.message : "خطای نامشخص");
+    if (isUnauthorized(err)) {
+        setAuthenticated(false);
+        redirectToLogin(replace);
+    }
+}, [toast, setAuthenticated, redirectToLogin]);
 
     return { redirectToLogin, handleError };
 };

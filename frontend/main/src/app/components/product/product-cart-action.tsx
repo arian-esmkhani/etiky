@@ -41,7 +41,7 @@ export function ProductCartAction({
         <div className="w-full flex items-center justify-between bg-gray-100 rounded-xl overflow-hidden">
             <button
                 onClick={onIncrement}
-                disabled={loading || quantity >= stock}
+                disabled={loading || stock === 0}
                 aria-label="افزایش تعداد"
                 className="flex-1 py-3 flex items-center justify-center hover:bg-gray-200
                 transition-colors disabled:opacity-50"

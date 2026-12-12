@@ -30,6 +30,9 @@ export const useCart = () => {
                 case 'INTERNAL_SERVER_ERROR':
                     errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
                     break;
+                case 'CONFLICT_ERROR':
+                    errorMessage = 'خریدار دیگری زودتر این کالا را برداشت و موجودی آن تمام شده است';
+                    break;
                 default:
                     errorMessage = 'خطا در افزودن محصول به سبد خرید';
             }
@@ -60,6 +63,9 @@ export const useCart = () => {
                     break;
                 case 'INTERNAL_SERVER_ERROR':
                     errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'CONFLICT_ERROR':
+                    errorMessage = 'خریدار دیگری زودتر این کالا را برداشت و موجودی آن تمام شده است';
                     break;
                 default:
                     errorMessage = 'خطا در ویرایش محصول در سبد خرید';
