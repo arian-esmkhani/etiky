@@ -29,7 +29,7 @@ export const usePayment = () => {
                     errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
                     break;
                 default:
-                    errorMessage = 'خطا در اتصال به درگاه پرداخت';
+                    errorMessage = 'سبد خرید خالی است یا اطلاعات ارسال ثبت نشده';
             }
             setError(errorMessage);
             throw new Error(errorMessage);

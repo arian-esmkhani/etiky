@@ -8,15 +8,15 @@ import { useCart } from '@/app/hooks/use-cart';
 import { TomanIcon } from '@/app/ui/toman';
 import { CartDto, CartRes } from '@/app/types/data-type';
 import { useToast } from '@/app/ui/toast';
-import { usePayment } from '@/app/hooks/use-payment';
 import { useAuthGuard } from '@/app/hooks/use-auth-guard';
+import { useRouter } from 'next/navigation';
 
 export default function CartPage() {
   const toast = useToast();
   const { getCart, updateCartItem, removeFromCart } = useCart();
-  const { startPayment, loading: paymentLoading } = usePayment();
   const { handleError } = useAuthGuard();
   const [cart, setCart] = useState<CartRes | null>(null);
+  const router = useRouter();
 
   // replace = true: cart requires login, avoid back-button loop
   const fetchCart = useCallback(async () => {
@@ -70,16 +70,6 @@ export default function CartPage() {
     }
   };
 
-  const handlePayment = async () => {
-    try {
-      const result = await startPayment();
-      if (result?.payment_url) {
-        window.location.href = result.payment_url;
-      }
-    } catch (err) {
-      handleError(err);
-    }
-  };
 
   const formatPrice = (price: number) => {
     return price.toLocaleString('fa-IR');
@@ -170,11 +160,10 @@ export default function CartPage() {
               </div>
 
               <button
-                className="w-full mt-6 bg-[rgb(217,47,74)] hover:bg-[rgb(214,42,71)] text-white font-semibold py-3 px-6 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                onClick={handlePayment}
-                disabled={paymentLoading}
+                  className="w-full mt-6 bg-[rgb(217,47,74)] hover:bg-[rgb(214,42,71)] text-white font-semibold py-3 px-6 rounded-xl transition-colors"
+                  onClick={() => router.push('/checkout')}
               >
-                {paymentLoading ? 'در حال انتقال به درگاه...' : 'ادامه فرآیند خرید'}
+                  ادامه فرآیند خرید
               </button>
             </div>
           </div>

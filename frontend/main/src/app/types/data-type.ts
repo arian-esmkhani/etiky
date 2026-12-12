@@ -190,3 +190,57 @@ export interface VerifyRes {
     ref_id?: number;
     order_id?: number;
 }
+
+// orders
+export interface Address {
+    province: string;
+    city: string;
+    address: string;
+    postal_code: string;
+    plate: string;
+    unit: string;
+    title: string;
+    receiver_name: string;
+    phone: string;
+}
+
+export type OrderStatus = 'pending' | 'paid' | 'preparing' | 'shipped' | 'delivered' | 'failed';
+
+export interface AdminOrderSummary {
+    id: number;
+    amount: number;
+    status: OrderStatus;
+    receiver_name: string;
+    phone: string;
+    city: string;
+    created_at: string;
+}
+
+export interface AdminOrderItem {
+    product_id: number;
+    name: string;
+    quantity: number;
+    original_price: number;
+    discount: number;
+    unit_price: number;
+    stock_at_sale: number | null;
+    sales_at_sale: number | null;
+}
+
+export interface AdminOrderDetail {
+    id: number;
+    user_id: number;
+    amount: number;
+    status: OrderStatus;
+    ref_id: number | null;
+    tracking_code: string;
+    created_at: string;
+    paid_at: string | null;
+    shipping: Address;
+    items: AdminOrderItem[];
+}
+
+export interface AdminOrderList {
+    orders: AdminOrderSummary[] | null;
+    has_next: boolean;
+}
