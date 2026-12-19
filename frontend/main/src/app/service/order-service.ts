@@ -1,4 +1,4 @@
-import { Address, AdminOrderDetail, AdminOrderList, OrderStatus } from "../types/data-type";
+import { Address, AdminOrderDetail, AdminOrderList, OrderStatus, UserOrderList } from "../types/data-type";
 
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
     const response = await fetch(`/api${path}`, {
@@ -26,4 +26,5 @@ export const orderService = {
     GetOrder: (id: number) => request<AdminOrderDetail>(`/admin/order/${id}`),
     UpdateStatus: (id: number, status: OrderStatus, tracking_code: string) =>
         request<{ message: string }>(`/admin/order/${id}/status`, 'PATCH', { status, tracking_code }),
+    ListMyOrders: (page: number) => request<UserOrderList>(`/order?page=${page}`),
 };

@@ -268,3 +268,22 @@ export interface AdminProductList {
     products: AdminProductSummary[];
     has_next: boolean;
 }
+
+export interface UserOrderItem {
+    name: string;
+    quantity: number;
+}
+
+export interface UserOrder {
+    id: number;
+    amount: number;
+    status: OrderStatus;
+    tracking_code: string;
+    created_at: string;
+    items: UserOrderItem[] | null;
+}
+
+export interface UserOrderList {
+    orders: UserOrder[] | null;
+    has_next: boolean;
+}

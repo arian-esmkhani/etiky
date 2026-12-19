@@ -36,6 +36,8 @@ export const useOrder = () => {
     const getOrder = useCallback((id: number) => call(() => orderService.GetOrder(id)), [call]);
     const updateStatus = useCallback((id: number, status: OrderStatus, code: string) =>
         call(() => orderService.UpdateStatus(id, status, code)), [call]);
+    const listMyOrders = useCallback((page: number) =>
+        call(() => orderService.ListMyOrders(page)), [call]);
 
-    return { loading, getAddress, saveAddress, listOrders, getOrder, updateStatus };
+    return { loading, getAddress, saveAddress, listOrders, listMyOrders, getOrder, updateStatus };
 };

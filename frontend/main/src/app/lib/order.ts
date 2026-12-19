@@ -41,3 +41,9 @@ export function validateAddress(a: Address): string | null {
     if (!/^09\d{9}$/.test(a.phone)) return "شماره تماس معتبر نیست";
     return null;
 }
+
+export const MAHEX_NAME = "ماهکس";
+export const MAHEX_TRACKING_URL = "https://mahex.com/tracking";
+
+// Steps shown in the customer's progress bar
+export const STATUS_STEPS: OrderStatus[] = ["paid", "preparing", "shipped", "delivered"];
