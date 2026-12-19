@@ -154,3 +154,20 @@ func (h *UserHandler) CheckAuth(c *fiber.Ctx) error {
 		"authenticated": true,
 	})
 }
+
+func (h *UserHandler) Logout(c *fiber.Ctx) error {
+	// Same attributes as login so the browser actually removes the cookie
+	c.Cookie(&fiber.Cookie{
+		Name:     "access_token",
+		Value:    "",
+		Expires:  time.Now().Add(-time.Hour),
+		HTTPOnly: true,
+		Secure:   false,
+		SameSite: "Strict",
+		Path:     "/",
+	})
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "logged out",
+	})
+}

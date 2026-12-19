@@ -54,6 +54,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	auth.Post("/admin/signup", userHandler.CreateAdminUser)
 	auth.Post("/login", userHandler.Login)
 	auth.Get("/check", middleware.Auth(jwt), userHandler.CheckAuth)
+	auth.Post("/logout", userHandler.Logout)
 
 	// Admin routes
 	admin := api.Group("/admin", middleware.Auth(jwt),
