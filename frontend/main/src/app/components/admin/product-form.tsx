@@ -7,6 +7,8 @@ import { AppTextarea } from "@/app/ui/textarea-lable";
 import { FilePicker } from "@/app/ui/file-picker";
 import { useToast } from "@/app/ui/toast";
 import { emptyProductForm, ProductFormValues } from "@/app/lib/product-form-data";
+import { AppSelect } from "@/app/ui/select-lable";
+import { VARIANT_OPTIONS } from "@/app/lib/product-variant";
 
 interface ProductFormProps {
     mode: 'create' | 'edit';
@@ -52,6 +54,9 @@ export function ProductForm({
         if (!Number.isInteger(count) || count < 0 || count > 65535) return "موجودی معتبر نیست";
         if (!Number.isInteger(discount) || discount < 0 || discount > 100) return "تخفیف باید بین ۰ تا ۱۰۰ باشد";
         if (mode === 'create' && image.length === 0) return "تصویر اصلی الزامی است";
+        const code = values.model_code.trim().toLowerCase();
+        if ((code !== "") !== (values.variant !== "")) return "کد مدل و نسخه باید با هم پر شوند";
+        if (code && !/^[a-z0-9-]{1,60}$/.test(code)) return "کد مدل فقط شامل حروف انگلیسی، عدد و - باشد";
         return null;
     };
 
@@ -94,6 +99,13 @@ export function ProductForm({
             </Field>
             <Field label="تگ‌ها (با ، جدا کنید)">
             <AppInput className="w-full" value={values.tags} onChange={handleChange('tags')} />
+            </Field>
+            <Field label="کد مدل (مشترک بین زنانه، مردانه و ست)">
+            <AppInput className="w-full" value={values.model_code} onChange={handleChange('model_code')} />
+            </Field>
+            <Field label="نسخه">
+            <AppSelect className="w-full" value={values.variant} options={VARIANT_OPTIONS}
+                onChange={handleChange('variant')} />
             </Field>
             <div className="sm:col-span-2">
             <Field label="توضیحات">

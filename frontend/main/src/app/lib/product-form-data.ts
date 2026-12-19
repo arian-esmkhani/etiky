@@ -10,6 +10,8 @@ export interface ProductFormValues {
     sales: string;
     features: string;
     tags: string;
+    model_code: string;
+    variant: string;
 }
 
 export const emptyProductForm: ProductFormValues = {
@@ -22,6 +24,8 @@ export const emptyProductForm: ProductFormValues = {
     sales: "0",
     features: "",
     tags: "",
+    model_code: "",
+    variant: "",
 };
 
 export const productToFormValues = (p: ProductDto): ProductFormValues => ({
@@ -34,6 +38,8 @@ export const productToFormValues = (p: ProductDto): ProductFormValues => ({
     sales: String(p.sales_count),
     features: (p.features ?? []).join("، "),
     tags: (p.tags ?? []).join("، "),
+    model_code: p.model_code ?? "",
+    variant: p.variant ?? "",
 });
 
 // Splits a comma separated string (English or Persian comma) into a clean list
@@ -55,6 +61,8 @@ export function buildProductFormData(
     data.append("sales", values.sales || "0");
     data.append("features", JSON.stringify(splitList(values.features)));
     data.append("tags", JSON.stringify(splitList(values.tags)));
+    data.append("model_code", values.model_code.trim().toLowerCase());
+    data.append("variant", values.variant);
     if (image) data.append("image", image);
     gallery.forEach((file) => data.append("images", file));
     return data;

@@ -85,11 +85,11 @@ export function AppNav() {
           <div className="mx-[0.5em] sm:mx-[1em] xl:mx-[3em] px-[0.1rem] sm:px-4 py-0.5 sm:py-2 
           flex flex-wrap justify-between">
             <div className="flex items-center gap-3 text-black">
-              <Link href="/cart" className="hover:text-rose-800 transition-colors
+              {!loading && isAuthenticated && <ProfileMenu />}
+              <Link href="/cart" className="hover:text-rose-800 transition-colors mb-1
               hidden md:block">
                 <ShoppingCart size={20}/>
               </Link>
-              {!loading && isAuthenticated && <ProfileMenu />}
               {!loading && !isAuthenticated && (
                   <>
                       <span className="text-gray-600 text-2xl hidden md:block">|</span>

@@ -13,6 +13,7 @@ import { ProductGallery } from "@/app/components/product/product-gallery";
 import { ProductInfo } from "@/app/components/product/product-info";
 import { ProductCartAction } from "@/app/components/product/product-cart-action";
 import { OutOfStockError } from "@/app/lib/auth";
+import { ProductVariants } from "@/app/components/product/product-variants";
 
 const GUARANTEES = [
     { icon: Truck, label: "ارسال رایگان" },
@@ -167,6 +168,10 @@ export default function ProductDetailPage() {
                         <ProductInfo product={product} />
 
                         <div className="space-y-4 border-t border-gray-100 pt-4">
+                            <ProductVariants
+                                currentId={product.id}
+                                variants={product.variants} 
+                            />
                             <ProductCartAction
                                 quantity={cartQuantity}
                                 isInCart={isInCart}

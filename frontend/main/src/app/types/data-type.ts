@@ -139,6 +139,14 @@ export interface LoginResponse {
     success: boolean;
 }
 
+export type ProductVariant = 'women' | 'men' | 'set';
+
+export interface VariantDto {
+    id: number;
+    variant: ProductVariant;
+    count: number;
+}
+
 export interface ProductDto {
     id: number;
     name: string;
@@ -153,6 +161,9 @@ export interface ProductDto {
     images: string[];
     features: string[];
     tags: string[];
+    model_code: string;
+    variant: string;
+    variants?: VariantDto[];
 }
 
 // cart
