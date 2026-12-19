@@ -57,3 +57,22 @@ type UpdateOrderStatusReq struct {
 	Status       string `json:"status"`
 	TrackingCode string `json:"tracking_code"`
 }
+
+type UserOrderItem struct {
+	Name     string `json:"name"`
+	Quantity uint16 `json:"quantity"`
+}
+
+type UserOrder struct {
+	ID           uint64          `json:"id"`
+	Amount       uint64          `json:"amount"`
+	Status       string          `json:"status"`
+	TrackingCode string          `json:"tracking_code"`
+	CreatedAt    time.Time       `json:"created_at"`
+	Items        []UserOrderItem `json:"items"`
+}
+
+type UserOrderList struct {
+	Orders  []UserOrder `json:"orders"`
+	HasNext bool        `json:"has_next"`
+}

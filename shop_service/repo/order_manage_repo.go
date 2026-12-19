@@ -18,4 +18,5 @@ type IOrderManageRepo interface {
 	List(ctx context.Context, status, query string, page uint8) (dto.AdminOrderList, error)
 	FindByID(ctx context.Context, id uint64) (*dto.AdminOrderDetail, error)
 	UpdateStatus(ctx context.Context, id uint64, from, to, trackingCode string) error
+	ListByUser(ctx context.Context, userId uint64, page uint8) (dto.UserOrderList, error)
 }

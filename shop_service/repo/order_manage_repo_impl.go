@@ -116,3 +116,32 @@ func (r *orderManageRepo) UpdateStatus(ctx context.Context, id uint64, from, to,
 	}
 	return nil
 }
+
+// ListByUser returns the user's orders (pending ones are hidden), newest first.
+func (r *orderManageRepo) ListByUser(ctx context.Context, userId uint64, page uint8) (dto.UserOrderList, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT o.id, o.amount, o.status::text, o.tracking_code, o.created_at,
+			COALESCE((
+				SELECT jsonb_agg(jsonb_build_object('name', i.product_name, 'quantity', i.quantity) ORDER BY i.id)
+				FROM order_items i WHERE i.order_id = o.id
+			), '[]'::jsonb)
+		FROM orders o
+		WHERE o.user_id = $1 AND o.status <> 'pending'
+		ORDER BY o.created_at DESC
+		LIMIT $2 OFFSET $3
+	`, userId, orderPageSize+1, int(page)*orderPageSize)
+	if err != nil {
+		return dto.UserOrderList{}, fmt.Errorf("failed to list user orders: %w", err)
+	}
+
+	orders, err := pgx.CollectRows(rows, pgx.RowToStructByPos[dto.UserOrder])
+	if err != nil {
+		return dto.UserOrderList{}, fmt.Errorf("failed to scan user orders: %w", err)
+	}
+
+	hasNext := len(orders) > orderPageSize
+	if hasNext {
+		orders = orders[:orderPageSize]
+	}
+	return dto.UserOrderList{Orders: orders, HasNext: hasNext}, nil
+}

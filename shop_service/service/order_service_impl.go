@@ -45,3 +45,7 @@ func (s *orderService) UpdateStatus(ctx context.Context, id uint64, req dto.Upda
 	}
 	return s.repo.UpdateStatus(ctx, id, from, req.Status, strings.TrimSpace(req.TrackingCode))
 }
+
+func (s *orderService) ListByUser(ctx context.Context, userId uint64, page uint8) (dto.UserOrderList, error) {
+	return s.repo.ListByUser(ctx, userId, page)
+}

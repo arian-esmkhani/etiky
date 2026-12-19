@@ -83,6 +83,9 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	address.Get("", orderHandler.GetAddress)
 	address.Post("", orderHandler.SaveAddress)
 
+	orders := api.Group("/order", middleware.Auth(jwt), middleware.DefaultLimiter())
+	orders.Get("", orderHandler.ListMyOrders)
+
 	// Product routes
 	product := api.Group("/product", middleware.DefaultLimiter())
 	product.Get("/:id", productHandler.GetProductByID)

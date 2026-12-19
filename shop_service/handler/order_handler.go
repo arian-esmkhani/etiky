@@ -113,3 +113,18 @@ func (h *OrderHandler) UpdateStatus(c *fiber.Ctx) error {
 	}
 	return c.JSON(fiber.Map{"message": "status updated"})
 }
+
+func (h *OrderHandler) ListMyOrders(c *fiber.Ctx) error {
+	ctx, cancel := orderCtx(c)
+	defer cancel()
+
+	userId, ok := getUserId(c)
+	if !ok {
+		return c.SendStatus(fiber.StatusUnauthorized)
+	}
+	res, err := h.service.ListByUser(ctx, userId, helper.GetPage(c))
+	if err != nil {
+		return orderError(c, err)
+	}
+	return c.JSON(res)
+}
