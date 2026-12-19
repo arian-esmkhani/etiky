@@ -206,6 +206,36 @@ export const useProduct = () => {
         }
     }, []);
 
+    const addShippedImages = useCallback(async (id: number, data: FormData): Promise<{ message: string } | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.AddShippedImages(id, data);
+        } catch (err) {
+            const message = (err as ApiError).type === 'VALIDATION_ERROR'
+                ? 'تصاویر نامعتبر است یا از سقف ۳۰ عکس بیشتر می‌شود'
+                : 'خطا در افزودن عکس‌های ارسالی';
+            setError(message);
+            throw new Error(message);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const removeShippedImages = useCallback(async (id: number, imagePaths: string[]): Promise<{ message: string } | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.RemoveShippedImages(id, imagePaths);
+        } catch {
+            const message = 'خطا در حذف عکس ارسالی';
+            setError(message);
+            throw new Error(message);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
     const getProductByID = useCallback(async (id: number): Promise<ProductDto | null> => {
         setLoading(true);
         setError(null);
@@ -263,6 +293,8 @@ export const useProduct = () => {
         restoreProduct,
         addProductImages,
         removeProductImages,
+        addShippedImages,
+        removeShippedImages,
         getProductByID,
         getAdminProductByID,
     };

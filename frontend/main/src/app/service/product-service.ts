@@ -80,6 +80,28 @@ export const productService = {
         return response.json();
     },
 
+    async AddShippedImages(id: number, data: FormData): Promise<{ message: string }> {
+        const url = new URL(`/api/admin/product/${id}/shipped`, window.location.origin);
+        const response = await fetch(url.toString(), { method: 'POST', body: data });
+
+        checkProductResponse(response);
+
+        return response.json();
+    },
+
+    async RemoveShippedImages(id: number, imagePaths: string[]): Promise<{ message: string }> {
+        const url = new URL(`/api/admin/product/${id}/shipped`, window.location.origin);
+        const response = await fetch(url.toString(), {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imagePaths }),
+        });
+
+        checkProductResponse(response);
+
+        return response.json();
+    },
+
     // Product routes
     async GetProductByID(id: number): Promise<ProductDto> {
         const url = new URL(`/api/product/${id}`, window.location.origin);

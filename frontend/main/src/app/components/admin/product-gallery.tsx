@@ -8,11 +8,13 @@ import { FilePicker } from "@/app/ui/file-picker";
 interface ProductGalleryProps {
     images: string[];
     loading?: boolean;
+    title?: string;
     onAdd: (files: File[]) => Promise<boolean>;
     onRemove: (path: string) => void;
 }
 
-export function ProductGallery({ images, loading = false, onAdd, onRemove }: ProductGalleryProps) {
+
+export function ProductGallery({ images, loading = false, title = "گالری تصاویر", onAdd, onRemove }: ProductGalleryProps) {
     const [files, setFiles] = useState<File[]>([]);
 
     const handleAdd = async () => {
@@ -22,7 +24,7 @@ export function ProductGallery({ images, loading = false, onAdd, onRemove }: Pro
 
     return (
         <div className="p-6 bg-white rounded-2xl border border-gray-100 shadow-sm">
-        <h2 className="text-lg font-bold text-gray-800 mb-4">گالری تصاویر</h2>
+        <h2 className="text-lg font-bold text-gray-800 mb-4">{title}</h2>
 
         {(images ?? []).length === 0 ? (
             <p className="text-sm text-gray-500 mb-4">تصویری در گالری وجود ندارد</p>

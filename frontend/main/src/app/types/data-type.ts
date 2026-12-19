@@ -164,6 +164,7 @@ export interface ProductDto {
     model_code: string;
     variant: string;
     variants?: VariantDto[];
+    shipped_images?: string[];
 }
 
 // cart

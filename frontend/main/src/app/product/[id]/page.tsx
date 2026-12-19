@@ -14,6 +14,7 @@ import { ProductInfo } from "@/app/components/product/product-info";
 import { ProductCartAction } from "@/app/components/product/product-cart-action";
 import { OutOfStockError } from "@/app/lib/auth";
 import { ProductVariants } from "@/app/components/product/product-variants";
+import { ShippedPhotos } from "@/app/components/product/shipped-photos";
 
 const GUARANTEES = [
     { icon: Truck, label: "ارسال رایگان" },
@@ -194,6 +195,7 @@ export default function ProductDetailPage() {
                     </div>
                 </div>
             </div>
+            <ShippedPhotos name={product.name} images={product.shipped_images ?? []} />
         </div>
     );
 }

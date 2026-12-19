@@ -30,6 +30,8 @@ export default function AdminProductPage() {
         hardDeleteProduct,
         addProductImages,
         removeProductImages,
+        addShippedImages,
+        removeShippedImages,
     } = useProduct();
     const list = useProductSearch();
     const toast = useToast();
@@ -124,6 +126,26 @@ export default function AdminProductPage() {
         }
     };
 
+    const handleAddShipped = async (files: File[]): Promise<boolean> => {
+        if (!product) return false;
+        const data = new FormData();
+        files.forEach((file) => data.append("images", file));
+        const res = await run(() => addShippedImages(product.id, data));
+        if (!res) return false;
+        toast.success("عکس‌های ارسالی اضافه شد");
+        await loadProduct(product.id);
+        return true;
+    };
+
+    const handleRemoveShipped = async (path: string) => {
+        if (!product) return;
+        const res = await run(() => removeShippedImages(product.id, [path]));
+        if (res) {
+            toast.success("عکس ارسالی حذف شد");
+            await loadProduct(product.id);
+        }
+    };
+
     return (
         <div className="max-w-5xl mx-auto px-3 lg:mt-2 space-y-6 pb-28 md:pb-8" dir="rtl">
             <div>
@@ -181,12 +203,21 @@ export default function AdminProductPage() {
                         onDelete={handleDelete}
                     />
                     {!product.is_deleted && (
-                        <ProductGallery
-                            images={product.images}
-                            loading={loading}
-                            onAdd={handleAddImages}
-                            onRemove={handleRemoveImage}
-                        />
+                        <>
+                            <ProductGallery
+                                images={product.images}
+                                loading={loading}
+                                onAdd={handleAddImages}
+                                onRemove={handleRemoveImage}
+                            />
+                            <ProductGallery
+                                title="عکس‌های ارسالی"
+                                images={product.shipped_images ?? []}
+                                loading={loading}
+                                onAdd={handleAddShipped}
+                                onRemove={handleRemoveShipped}
+                            />
+                        </>
                     )}
                 </>
             )}
