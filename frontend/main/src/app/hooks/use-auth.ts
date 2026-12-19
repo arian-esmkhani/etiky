@@ -103,11 +103,28 @@ export const useAuth = () => {
         []
     );
 
+    const logout = useCallback(async (): Promise<AuthResponse> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await userService.logout();
+        } catch (err) {
+            const errorMessage = (err as ApiError).type === 'INTERNAL_SERVER_ERROR'
+                ? 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید'
+                : 'خطا در خروج از حساب';
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
     return {
         loading,
         error,
         signup,
         adminSignup,
         login,
+        logout,
     };
 };

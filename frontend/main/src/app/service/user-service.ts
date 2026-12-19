@@ -47,6 +47,19 @@ export const userService = {
 
         return response.json();
     },
+
+    async logout(): Promise<AuthResponse> {
+        const url = new URL(`/api/auth/logout`, window.location.origin);
+
+        const response = await fetch(url.toString(), {
+            method: 'POST',
+            credentials: 'include',
+        });
+
+        checkUserResponse(response);
+
+        return response.json();
+    },
 };
 
 // Helper function to handle user-related API errors
