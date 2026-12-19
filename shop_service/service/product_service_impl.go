@@ -55,6 +55,8 @@ func (s *productService) CreateProduct(ctx context.Context, req dto.CreateProduc
 		Images:      galleryPaths,
 		Features:    req.Features,
 		Tags:        req.Tags,
+		ModelCode:   req.ModelCode,
+		Variant:     req.Variant,
 	}
 
 	// Save to database
@@ -119,6 +121,8 @@ func (s *productService) UpdateProduct(ctx context.Context, id uint64,
 		Images:      newGalleryImages,
 		Features:    req.Features,
 		Tags:        req.Tags,
+		ModelCode:   req.ModelCode,
+		Variant:     req.Variant,
 	}
 
 	err = s.repo.Update(ctx, id, product)
@@ -198,6 +202,16 @@ func (s *productService) GetProductByID(ctx context.Context, id uint64) (*dto.Pr
 	if err != nil {
 		log.Errorf("Failed to get product ID %d: %v", id, err)
 		return nil, err
+	}
+
+	// Variants are optional: a failure here must not break the product page
+	if product.ModelCode != "" {
+		variants, err := s.repo.FindVariants(ctx, product.ModelCode)
+		if err != nil {
+			log.Warnf("Failed to load variants for product ID %d: %v", id, err)
+		} else {
+			product.Variants = variants
+		}
 	}
 
 	return product, nil

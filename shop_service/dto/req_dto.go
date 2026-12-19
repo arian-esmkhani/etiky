@@ -27,6 +27,8 @@ type CreateProductReq struct {
 	Count       uint16
 	Features    []string
 	Tags        []string
+	ModelCode   string
+	Variant     string
 	ImageFile   *multipart.FileHeader
 	ImageFiles  []*multipart.FileHeader
 }

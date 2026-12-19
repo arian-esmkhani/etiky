@@ -81,6 +81,8 @@ type NewProductDto struct {
 	Images      []string
 	Features    []string
 	Tags        []string
+	ModelCode   string
+	Variant     string
 }
 
 type ProductDto struct {
@@ -97,6 +99,16 @@ type ProductDto struct {
 	Images      []string   `json:"images"`
 	Features    []string   `json:"features"`
 	Tags        []string   `json:"tags"`
+	ModelCode   string       `json:"model_code"`
+	Variant     string       `json:"variant"`
+	Variants    []VariantDto `json:"variants,omitempty"`
+}
+
+// Field order must match the SELECT in productRepo.FindVariants
+type VariantDto struct {
+	ID      uint64 `json:"id"`
+	Variant string `json:"variant"`
+	Count   uint16 `json:"count"`
 }
 
 type CartDto struct {

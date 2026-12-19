@@ -75,9 +75,11 @@ func (r *productRepo) Create(ctx context.Context, product dto.NewProductDto) err
 			images, 
 			features, 
 			tags,
-			created_at
+			created_at,
+			model_code,
+			variant
 		) VALUES (
-			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12
+			$1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
 		) RETURNING id, created_at
 	`
 
@@ -99,6 +101,8 @@ func (r *productRepo) Create(ctx context.Context, product dto.NewProductDto) err
 		product.Features,
 		product.Tags,
 		time.Now(),
+		nullIfEmpty(product.ModelCode),
+		nullIfEmpty(product.Variant),
 	).Scan(&id, &createdAt)
 
 	if err != nil {
@@ -128,7 +132,9 @@ func (r *productRepo) Update(ctx context.Context, id uint64, product dto.NewProd
 			images = COALESCE($9, images),
 			features = COALESCE($10, features),
 			tags = COALESCE($11, tags),
-			updated_at = $12
+			updated_at = $12,
+			model_code = $14,
+			variant = $15
 		WHERE id = $13 AND deleted_at IS NULL
 		RETURNING id, updated_at
 	`
@@ -152,6 +158,8 @@ func (r *productRepo) Update(ctx context.Context, id uint64, product dto.NewProd
 		product.Tags,
 		time.Now(),
 		id,
+		nullIfEmpty(product.ModelCode),
+		nullIfEmpty(product.Variant),
 	).Scan(&updatedId, &updatedAt)
 
 	if err != nil {
@@ -283,7 +291,9 @@ func (r *productRepo) FindByID(ctx context.Context, id uint64) (*dto.ProductDto,
 			p.images, 
 			p.features, 
 			p.tags,
-			(p.price * (100 - p.discount) / 100)::BIGINT AS final_price
+			(p.price * (100 - p.discount) / 100)::BIGINT AS final_price,
+			COALESCE(p.model_code, ''),
+			COALESCE(p.variant, '')
 		FROM products p
 		WHERE id = $1 AND p.deleted_at IS NULL 
 	`
@@ -304,6 +314,8 @@ func (r *productRepo) FindByID(ctx context.Context, id uint64) (*dto.ProductDto,
 		&product.Features,
 		&product.Tags,
 		&product.FinalPrice,
+		&product.ModelCode,
+		&product.Variant,
 	)
 
 	if err != nil {
@@ -323,12 +335,14 @@ func (r *productRepo) FindByIDAdmin(ctx context.Context, id uint64) (*dto.AdminP
 		SELECT id, name, description, image_url, mark, price, discount,
 			sales_count, count, images, features, tags,
 			(price * (100 - discount) / 100)::BIGINT,
+			COALESCE(model_code, ''), COALESCE(variant, ''),
 			deleted_at IS NOT NULL
 		FROM products
 		WHERE id = $1
 	`, id).Scan(
 		&p.ID, &p.Name, &p.Description, &p.ImageUrl, &p.Mark, &p.Price, &p.Discount,
-		&p.SalesCount, &p.Count, &p.Images, &p.Features, &p.Tags, &p.FinalPrice, &p.IsDeleted,
+				&p.SalesCount, &p.Count, &p.Images, &p.Features, &p.Tags, &p.FinalPrice,
+		&p.ModelCode, &p.Variant, &p.IsDeleted,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -400,4 +414,23 @@ func (r *productRepo) UpdatePricesByPercent(ctx context.Context, percent float64
 
 	log.Infof("All products prices updated successfully - Percent: %.2f%%", percent)
 	return nil
+}
+
+// FindVariants returns the active products of a model, ordered women, men, set.
+func (r *productRepo) FindVariants(ctx context.Context, modelCode string) ([]dto.VariantDto, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT id, variant, count
+		FROM products
+		WHERE model_code = $1 AND deleted_at IS NULL
+		ORDER BY array_position(ARRAY['women', 'men', 'set'], variant::text)
+	`, modelCode)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query variants of model %s: %w", modelCode, err)
+	}
+
+	variants, err := pgx.CollectRows(rows, pgx.RowToStructByPos[dto.VariantDto])
+	if err != nil {
+		return nil, fmt.Errorf("failed to scan variants of model %s: %w", modelCode, err)
+	}
+	return variants, nil
 }

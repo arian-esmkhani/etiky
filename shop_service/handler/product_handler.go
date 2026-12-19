@@ -90,6 +90,14 @@ func (h *ProductHandler) CreateProduct(c *fiber.Ctx) error {
 		}
 	}
 
+	modelCode := strings.ToLower(strings.TrimSpace(c.FormValue("model_code")))
+	variant := c.FormValue("variant")
+	if badField := helper.ValidateVariant(modelCode, variant); badField != "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": "invalid field: " + badField,
+		})
+	}
+
 	// Main image
 	imageFile, err := c.FormFile("image")
 	if err != nil {
@@ -124,6 +132,8 @@ func (h *ProductHandler) CreateProduct(c *fiber.Ctx) error {
 		SalesCount:  salesCount,
 		Features:    features,
 		Tags:        tags,
+		ModelCode:   modelCode,
+		Variant:     variant,
 		ImageFile:   imageFile,
 		ImageFiles:  imageFiles,
 	}
@@ -215,12 +225,18 @@ func (h *ProductHandler) UpdateProduct(c *fiber.Ctx) error {
 		}
 	}
 
-	imageFile, err := c.FormFile("image")
-	if err != nil && err != http.ErrMissingFile {
-		log.Errorf("Failed to get main image: %v", err)
+	modelCode := strings.ToLower(strings.TrimSpace(c.FormValue("model_code")))
+	variant := c.FormValue("variant")
+	if badField := helper.ValidateVariant(modelCode, variant); badField != "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"message": "failed to process main image",
+			"message": "invalid field: " + badField,
 		})
+	}
+
+		// Main image is optional on update: without a new file the old one is kept
+	imageFile, err := c.FormFile("image")
+	if err != nil {
+		imageFile = nil
 	}
 
 	var imageFiles []*multipart.FileHeader
@@ -250,6 +266,8 @@ func (h *ProductHandler) UpdateProduct(c *fiber.Ctx) error {
 		SalesCount:  salesCount,
 		Features:    features,
 		Tags:        tags,
+		ModelCode:   modelCode,
+		Variant:     variant,
 		ImageFile:   imageFile,
 		ImageFiles:  imageFiles,
 	}
