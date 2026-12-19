@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fiber-app/dto"
 	"fiber-app/helper"
 	"fiber-app/service"
@@ -511,4 +512,55 @@ func (h *ProductHandler) SearchProducts(c *fiber.Ctx) error {
 		})
 	}
 	return c.Status(fiber.StatusOK).JSON(res)
+}
+
+func (h *ProductHandler) AddShippedImages(c *fiber.Ctx) error {
+	ctx, cancel := context.WithTimeout(c.UserContext(), 10*time.Second)
+	defer cancel()
+
+	id, err := strconv.ParseUint(c.Params("id"), 10, 64)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid product ID"})
+	}
+
+	form, err := c.MultipartForm()
+	if err != nil || len(form.File["images"]) == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "no images provided"})
+	}
+
+	if err := h.service.AddShippedImages(ctx, id, form.File["images"]); err != nil {
+		if errors.Is(err, service.ErrTooManyImages) {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "too many images"})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": internalServerErrorMassage,
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{"message": "Shipped images added successfully"})
+}
+
+func (h *ProductHandler) RemoveShippedImages(c *fiber.Ctx) error {
+	ctx, cancel := context.WithTimeout(c.UserContext(), 3*time.Second)
+	defer cancel()
+
+	id, err := strconv.ParseUint(c.Params("id"), 10, 64)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid product ID"})
+	}
+
+	var req struct {
+		ImagePaths []string `json:"imagePaths"`
+	}
+	if err := c.BodyParser(&req); err != nil || len(req.ImagePaths) == 0 {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid request body"})
+	}
+
+	if err := h.service.RemoveShippedImages(ctx, id, req.ImagePaths); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": internalServerErrorMassage,
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{"message": "Shipped images removed successfully"})
 }

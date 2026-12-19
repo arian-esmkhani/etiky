@@ -293,7 +293,8 @@ func (r *productRepo) FindByID(ctx context.Context, id uint64) (*dto.ProductDto,
 			p.tags,
 			(p.price * (100 - p.discount) / 100)::BIGINT AS final_price,
 			COALESCE(p.model_code, ''),
-			COALESCE(p.variant, '')
+			COALESCE(p.variant, ''),
+			COALESCE(p.shipped_images, ARRAY[]::text[])
 		FROM products p
 		WHERE id = $1 AND p.deleted_at IS NULL 
 	`
@@ -316,6 +317,7 @@ func (r *productRepo) FindByID(ctx context.Context, id uint64) (*dto.ProductDto,
 		&product.FinalPrice,
 		&product.ModelCode,
 		&product.Variant,
+		&product.ShippedImages,
 	)
 
 	if err != nil {
@@ -336,13 +338,14 @@ func (r *productRepo) FindByIDAdmin(ctx context.Context, id uint64) (*dto.AdminP
 			sales_count, count, images, features, tags,
 			(price * (100 - discount) / 100)::BIGINT,
 			COALESCE(model_code, ''), COALESCE(variant, ''),
+			COALESCE(shipped_images, ARRAY[]::text[]),
 			deleted_at IS NOT NULL
 		FROM products
 		WHERE id = $1
 	`, id).Scan(
 		&p.ID, &p.Name, &p.Description, &p.ImageUrl, &p.Mark, &p.Price, &p.Discount,
 				&p.SalesCount, &p.Count, &p.Images, &p.Features, &p.Tags, &p.FinalPrice,
-		&p.ModelCode, &p.Variant, &p.IsDeleted,
+				&p.ModelCode, &p.Variant, &p.ShippedImages, &p.IsDeleted,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -433,4 +436,17 @@ func (r *productRepo) FindVariants(ctx context.Context, modelCode string) ([]dto
 		return nil, fmt.Errorf("failed to scan variants of model %s: %w", modelCode, err)
 	}
 	return variants, nil
+}
+
+func (r *productRepo) UpdateShippedImages(ctx context.Context, id uint64, images []string) error {
+	tag, err := r.db.Exec(ctx,
+		`UPDATE products SET shipped_images = $1, updated_at = $2 WHERE id = $3 AND deleted_at IS NULL`,
+		images, time.Now(), id)
+	if err != nil {
+		return fmt.Errorf("Failed to update shipped images for product %d: %v", id, err)
+	}
+	if tag.RowsAffected() == 0 {
+		return errProductNotFound
+	}
+	return nil
 }

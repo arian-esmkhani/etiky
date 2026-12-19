@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fiber-app/dto"
 	"fiber-app/repo"
 	"fmt"
@@ -21,6 +22,10 @@ type productService struct {
 func NewProductService(repo repo.IProductRepo) IProductService {
 	return &productService{repo: repo}
 }
+
+const maxShippedImages = 30
+
+var ErrTooManyImages = errors.New("too many shipped images")
 
 func (s *productService) CreateProduct(ctx context.Context, req dto.CreateProductReq) error {
 	// Save main image
@@ -385,4 +390,65 @@ func (s *productService) SearchProducts(ctx context.Context, q, state string,
 		return dto.AdminProductList{}, err
 	}
 	return res, nil
+}
+
+func (s *productService) AddShippedImages(ctx context.Context, id uint64,
+	files []*multipart.FileHeader) error {
+
+	product, err := s.repo.FindByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	if len(product.ShippedImages)+len(files) > maxShippedImages {
+		return ErrTooManyImages
+	}
+
+	var added []string
+	for i, file := range files {
+		path, err := s.saveImage(file)
+		if err != nil {
+			log.Errorf("Failed to save shipped image %d: %v", i+1, err)
+			s.cleanupImages("", added)
+			return fmt.Errorf("Failed to save shipped image %d: %w", i+1, err)
+		}
+		added = append(added, path)
+	}
+
+	if err := s.repo.UpdateShippedImages(ctx, id, append(product.ShippedImages, added...)); err != nil {
+		s.cleanupImages("", added)
+		return err
+	}
+	return nil
+}
+
+func (s *productService) RemoveShippedImages(ctx context.Context, id uint64,
+	imagePaths []string) error {
+
+	product, err := s.repo.FindByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	removeSet := make(map[string]bool, len(imagePaths))
+	for _, p := range imagePaths {
+		removeSet[p] = true
+	}
+
+	// Only images that really belong to this product are touched
+	var kept, deleted []string
+	for _, img := range product.ShippedImages {
+		if removeSet[img] {
+			deleted = append(deleted, img)
+		} else {
+			kept = append(kept, img)
+		}
+	}
+
+	if err := s.repo.UpdateShippedImages(ctx, id, kept); err != nil {
+		return err
+	}
+	for _, img := range deleted {
+		s.deleteImage(img)
+	}
+	return nil
 }

@@ -18,4 +18,6 @@ type IProductService interface {
 	AddProductImages(ctx context.Context, id uint64, files []*multipart.FileHeader) error
 	RemoveProductImages(ctx context.Context, id uint64, imagePaths []string) error
 	SearchProducts(ctx context.Context, q, state string, page uint8) (dto.AdminProductList, error)
+	AddShippedImages(ctx context.Context, id uint64, files []*multipart.FileHeader) error
+	RemoveShippedImages(ctx context.Context, id uint64, imagePaths []string) error
 }

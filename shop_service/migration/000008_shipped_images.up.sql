@@ -1,0 +1,1 @@
+ALTER TABLE products ADD COLUMN shipped_images TEXT[];

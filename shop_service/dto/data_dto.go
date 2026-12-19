@@ -102,6 +102,7 @@ type ProductDto struct {
 	ModelCode   string       `json:"model_code"`
 	Variant     string       `json:"variant"`
 	Variants    []VariantDto `json:"variants,omitempty"`
+	ShippedImages []string `json:"shipped_images"`
 }
 
 // Field order must match the SELECT in productRepo.FindVariants

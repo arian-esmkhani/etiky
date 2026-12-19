@@ -79,6 +79,8 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	admin.Get("/order", orderHandler.ListOrders)
 	admin.Get("/order/:id", orderHandler.GetOrder)
 	admin.Patch("/order/:id/status", orderHandler.UpdateStatus)
+	admin.Post("/product/:id/shipped", productHandler.AddShippedImages)
+	admin.Delete("/product/:id/shipped", productHandler.RemoveShippedImages)
 
 	address := api.Group("/address", middleware.Auth(jwt), middleware.DefaultLimiter())
 	address.Get("", orderHandler.GetAddress)
