@@ -312,3 +312,8 @@ export interface PriceChangeReq {
 export interface PriceChangeRes {
     updated: number;
 }
+
+// wishlist
+export interface WishlistStatusRes {
+    inWishlist: boolean;
+}

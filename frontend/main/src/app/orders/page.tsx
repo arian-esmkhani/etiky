@@ -7,6 +7,7 @@ import { useAuthGuard } from "@/app/hooks/use-auth-guard";
 import { OrderCard } from "@/app/components/orders/order-card";
 import { Pagination } from "@/app/ui/pagination";
 import { UserOrderList } from "@/app/types/data-type";
+import { WishlistSection } from "../components/wishlist/wishlist-section";
 
 export default function OrdersPage() {
     const { listMyOrders, loading } = useOrder();
@@ -47,6 +48,7 @@ export default function OrdersPage() {
                     <Pagination page={page} hasNext={data.has_next} loading={loading} onChange={setPage} />
                 </>
             )}
+            <WishlistSection />
         </div>
     );
 }

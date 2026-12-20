@@ -10,6 +10,7 @@ import { CartDto, CartRes } from '@/app/types/data-type';
 import { useToast } from '@/app/ui/toast';
 import { useAuthGuard } from '@/app/hooks/use-auth-guard';
 import { useRouter } from 'next/navigation';
+import { WishlistSection } from '../components/wishlist/wishlist-section';
 
 export default function CartPage() {
   const toast = useToast();
@@ -77,24 +78,29 @@ export default function CartPage() {
 
   if (!cart || !cart.cart || cart.cart.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 p-4 md:p-6 flex items-center justify-center">
-        <div className="text-center max-w-md">
-          <ShoppingBag className="w-24 h-24 text-gray-300 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            سبد خرید خالی است
-          </h2>
-          <p className="text-gray-500 mb-6">
-            محصولات مورد نظر خود را به سبد خرید اضافه کنید
-          </p>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-[rgb(217,47,74)] text-white rounded-xl transition-colors"
-          >
-            <ArrowRight className="w-5 h-5" />
-            شروع خرید
-          </Link>
+      <>
+        <div className="min-h-[60vh] bg-gray-50 p-4 md:p-6 flex items-center justify-center">
+          <div className="text-center max-w-md">
+            <ShoppingBag className="w-24 h-24 text-gray-300 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">
+              سبد خرید خالی است
+            </h2>
+            <p className="text-gray-500 mb-6">
+              محصولات مورد نظر خود را به سبد خرید اضافه کنید
+            </p>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[rgb(217,47,74)] text-white rounded-xl transition-colors"
+            >
+              <ArrowRight className="w-5 h-5" />
+              شروع خرید
+            </Link>
+          </div>
         </div>
-      </div>
+        <div className="max-w-6xl mx-auto px-4 md:px-6 pb-28 md:pb-8">
+          <WishlistSection />
+        </div>
+      </>
     );
   }
 
@@ -258,6 +264,7 @@ export default function CartPage() {
             ))}
           </div>
         </div>
+        <WishlistSection />
       </div>
     </div>
   );

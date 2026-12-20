@@ -15,6 +15,7 @@ import { ProductCartAction } from "@/app/components/product/product-cart-action"
 import { OutOfStockError } from "@/app/lib/auth";
 import { ProductVariants } from "@/app/components/product/product-variants";
 import { ShippedPhotos } from "@/app/components/product/shipped-photos";
+import { WishlistButton } from "@/app/components/wishlist/wishlist-button";
 
 const GUARANTEES = [
     { icon: Truck, label: "ارسال رایگان" },
@@ -182,6 +183,7 @@ export default function ProductDetailPage() {
                                 onIncrement={handleIncrement}
                                 onDecrement={handleDecrement}
                             />
+                            <WishlistButton key={product.id} productId={product.id} />
                             <div className="grid grid-cols-3 gap-2">
                                 {GUARANTEES.map(({ icon: Icon, label }) => (
                                     <div key={label} className="flex flex-col sm:flex-row items-center
