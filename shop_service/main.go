@@ -87,9 +87,12 @@ func main() {
 	orderService := service.NewOrderService(repo.NewOrderManageRepo(db))
 	orderHandler := handler.NewOrderHandler(orderService)
 
+	wishlistService := service.NewWishlistService(repo.NewWishlistRepo(db))
+	wishlistHandler := handler.NewWishlistHandler(wishlistService)
+
 	// Register all API routes with the configured handler
 	routes.SetupAPIRoutes(app, sliderHandler, finderHandler, userHandler, productHandler,
-		cartHandler, paymentHandler, articleHandler, orderHandler, jwt)
+		cartHandler, paymentHandler, articleHandler, orderHandler, wishlistHandler, jwt)
 
     // Expose Prometheus-style metrics endpoint
     app.Get("/metrics", monitor.New(monitor.Config{
