@@ -25,3 +25,7 @@ type ArticleListRes struct {
 	Articles []ArticleSummaryDto `json:"articles"`
 	HasNext  bool                `json:"has_next"`
 }
+
+type PriceChangeRes struct {
+	Updated int64 `json:"updated"`
+}

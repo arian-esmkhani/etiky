@@ -452,3 +452,12 @@ func (s *productService) RemoveShippedImages(ctx context.Context, id uint64,
 	}
 	return nil
 }
+
+func (s *productService) ChangePrices(ctx context.Context, req dto.PriceChangeReq) (int64, error) {
+	updated, err := s.repo.BulkUpdatePrices(ctx, req)
+	if err != nil {
+		log.Errorf("Failed to change prices (%+v): %v", req, err)
+		return 0, err
+	}
+	return updated, nil
+}

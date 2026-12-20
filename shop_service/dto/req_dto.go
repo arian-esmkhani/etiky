@@ -73,3 +73,12 @@ type ArticleListFilter struct {
 	State string // "", "draft", "published", "deleted"
 	Page  uint8
 }
+
+// Value is signed: positive raises prices, negative lowers them.
+// MinPrice/MaxPrice filter on the current price; 0 means "no limit".
+type PriceChangeReq struct {
+	Mode     string  `json:"mode"` // "percent" or "amount"
+	Value    float64 `json:"value"`
+	MinPrice uint32  `json:"min_price"`
+	MaxPrice uint32  `json:"max_price"`
+}

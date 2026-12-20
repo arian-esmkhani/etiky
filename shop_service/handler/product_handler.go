@@ -564,3 +564,25 @@ func (h *ProductHandler) RemoveShippedImages(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{"message": "Shipped images removed successfully"})
 }
+
+func (h *ProductHandler) ChangePrices(c *fiber.Ctx) error {
+	ctx, cancel := context.WithTimeout(c.UserContext(), 30*time.Second)
+	defer cancel()
+
+	var req dto.PriceChangeReq
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid request body"})
+	}
+	if badField := helper.ValidatePriceChange(req); badField != "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid field: " + badField})
+	}
+
+	updated, err := h.service.ChangePrices(ctx, req)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": internalServerErrorMassage,
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(dto.PriceChangeRes{Updated: updated})
+}

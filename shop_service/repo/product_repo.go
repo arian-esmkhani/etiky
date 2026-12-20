@@ -16,8 +16,8 @@ type IProductRepo interface {
 	FindByIDAdmin(ctx context.Context, id uint64) (*dto.AdminProductDetail, error)
 	GetProductImages(ctx context.Context, id uint64) (string, []string, error)
 	UpdateGallery(ctx context.Context, id uint64, images []string) error
-	UpdatePricesByPercent(ctx context.Context, percent float64) error
 	Search(ctx context.Context, q, state string, page uint8) (dto.AdminProductList, error)
 	FindVariants(ctx context.Context, modelCode string) ([]dto.VariantDto, error)
 	UpdateShippedImages(ctx context.Context, id uint64, images []string) error
+	BulkUpdatePrices(ctx context.Context, req dto.PriceChangeReq) (int64, error)
 }

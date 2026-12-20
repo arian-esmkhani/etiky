@@ -28,6 +28,8 @@ const adminProductPageSize = 15
 
 var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 
+const maxProductPrice int64 = 999_999_999
+
 // Search matches id, name, mark, tags and features. Out of stock products are included.
 // state: "" (all), "active", "deleted".
 func (r *productRepo) Search(ctx context.Context, q, state string, page uint8) (dto.AdminProductList, error) {
@@ -395,30 +397,44 @@ func (r *productRepo) UpdateGallery(ctx context.Context, id uint64, images []str
 	return nil
 }
 
-func (r *productRepo) UpdatePricesByPercent(ctx context.Context, percent float64) error {
-	query := `
-		UPDATE products 
-		SET 
-			price = price * (1 + $1 / 100),
-			updated_at = $2
-		WHERE deleted_at IS NULL
-	`
+// BulkUpdatePrices changes prices by percent or fixed amount, optionally only inside a price range.
+// Results are clamped to [1, maxProductPrice]. Cart price snapshots are synced in the same transaction.
+func (r *productRepo) BulkUpdatePrices(ctx context.Context, req dto.PriceChangeReq) (int64, error) {
+	var updated int64
 
-	_, err := r.db.Exec(
-		ctx,
-		query,
-		percent,
-		time.Now(),
-	)
+	err := pgx.BeginFunc(ctx, r.db, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `
+			UPDATE products SET
+				price = LEAST($5::bigint, GREATEST(1, ROUND(
+					CASE WHEN $1::text = 'percent' THEN price * (1 + $2::float8 / 100)
+					ELSE price + $2::float8 END
+				)::BIGINT)),
+				updated_at = NOW()
+			WHERE ($3::bigint = 0 OR price >= $3) AND ($4::bigint = 0 OR price <= $4)
+		`, req.Mode, req.Value, int64(req.MinPrice), int64(req.MaxPrice), maxProductPrice)
+		if err != nil {
+			return fmt.Errorf("failed to update product prices: %w", err)
+		}
+		updated = tag.RowsAffected()
 
+		_, err = tx.Exec(ctx, `
+			UPDATE carts c SET price = p.price
+			FROM products p
+			WHERE p.id = c.product_id AND c.price <> p.price
+		`)
+		if err != nil {
+			return fmt.Errorf("failed to sync cart prices: %w", err)
+		}
+		return nil
+	})
 	if err != nil {
-		return fmt.Errorf("Failed to update products prices: %v", err)
+		return 0, err
 	}
 
-	log.Infof("All products prices updated successfully - Percent: %.2f%%", percent)
-	return nil
+	log.Infof("Bulk price update done - mode: %s, value: %v, range: %d-%d, updated: %d",
+		req.Mode, req.Value, req.MinPrice, req.MaxPrice, updated)
+	return updated, nil
 }
-
 // FindVariants returns the active products of a model, ordered women, men, set.
 func (r *productRepo) FindVariants(ctx context.Context, modelCode string) ([]dto.VariantDto, error) {
 	rows, err := r.db.Query(ctx, `
