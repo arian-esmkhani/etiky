@@ -317,3 +317,27 @@ export interface PriceChangeRes {
 export interface WishlistStatusRes {
     inWishlist: boolean;
 }
+
+// admin dashboard
+export interface DashboardStockProduct {
+    id: number;
+    name: string;
+    count: number;
+}
+
+export interface DashboardTopProduct {
+    id: number;
+    name: string;
+    sales_count: number;
+}
+
+export interface DashboardRes {
+    awaiting_orders: number;
+    preparing_orders: number;
+    today_amount: number;
+    today_orders: number;
+    week_amount: number;
+    week_orders: number;
+    low_stock: DashboardStockProduct[] | null;
+    top_products: DashboardTopProduct[] | null;
+}

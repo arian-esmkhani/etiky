@@ -18,7 +18,7 @@ export const userService = {
     },
 
     async adminSignup(number: string, password: string): Promise<AuthResponse> {
-        const url = new URL(`/api/auth/admin/signup`, window.location.origin);
+        const url = new URL(`/api/admin/signup`, window.location.origin);
         const body: LoginDto = { number, password };
 
         const response = await fetch(url.toString(), {
