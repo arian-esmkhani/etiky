@@ -90,9 +90,14 @@ func main() {
 	wishlistService := service.NewWishlistService(repo.NewWishlistRepo(db))
 	wishlistHandler := handler.NewWishlistHandler(wishlistService)
 
+	dashboardRepo := repo.NewDashboardRepo(db)
+	dashboardService := service.NewDashboardService(dashboardRepo)
+	dashboardHandler := handler.NewDashboardHandler(dashboardService)
+
 	// Register all API routes with the configured handler
 	routes.SetupAPIRoutes(app, sliderHandler, finderHandler, userHandler, productHandler,
-		cartHandler, paymentHandler, articleHandler, orderHandler, wishlistHandler, jwt)
+		cartHandler, paymentHandler, articleHandler, orderHandler, wishlistHandler,
+		dashboardHandler, jwt)
 
     // Expose Prometheus-style metrics endpoint
     app.Get("/metrics", monitor.New(monitor.Config{
