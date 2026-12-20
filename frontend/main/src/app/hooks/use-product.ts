@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { productService } from "../service/product-service";
 import { ApiError } from "../types/api-type";
-import { AdminProductDetail, ProductDto } from "../types/data-type";
+import { AdminProductDetail, PriceChangeReq, PriceChangeRes, ProductDto } from "../types/data-type";
 
 export const useProduct = () => {
     const [loading, setLoading] = useState(false);
@@ -283,6 +283,34 @@ export const useProduct = () => {
         }
     }, []);
 
+    const changePrices = useCallback(async (data: PriceChangeReq): Promise<PriceChangeRes | null> => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await productService.ChangePrices(data);
+        } catch (err) {
+            const error = err as ApiError;
+            let errorMessage = '';
+            switch (error.type) {
+                case 'VALIDATION_ERROR':
+                    errorMessage = 'مقادیر وارد شده معتبر نیست';
+                    break;
+                case 'RATE_LIMIT_EXCEEDED':
+                    errorMessage = 'تعداد درخواست‌های شما بیش از حد مجاز است، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                case 'INTERNAL_SERVER_ERROR':
+                    errorMessage = 'خطای سرور، لطفاً دقایقی دیگر تلاش کنید';
+                    break;
+                default:
+                    errorMessage = 'خطا در تغییر قیمت محصولات';
+            }
+            setError(errorMessage);
+            throw new Error(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
     return {
         loading,
         error,
@@ -297,5 +325,6 @@ export const useProduct = () => {
         removeShippedImages,
         getProductByID,
         getAdminProductByID,
+        changePrices,
     };
 };

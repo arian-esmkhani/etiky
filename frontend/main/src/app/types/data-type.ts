@@ -168,7 +168,6 @@ export interface ProductDto {
 }
 
 // cart
-
 export interface CartDto {
     id: number;
     product_id: number;
@@ -298,4 +297,18 @@ export interface UserOrder {
 export interface UserOrderList {
     orders: UserOrder[] | null;
     has_next: boolean;
+}
+
+// bulk price change
+export type PriceChangeMode = 'percent' | 'amount';
+
+export interface PriceChangeReq {
+    mode: PriceChangeMode;
+    value: number; // signed: negative lowers prices
+    min_price: number; // 0 = no limit
+    max_price: number; // 0 = no limit
+}
+
+export interface PriceChangeRes {
+    updated: number;
 }
