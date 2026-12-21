@@ -1,4 +1,4 @@
-import { Address, AdminOrderDetail, AdminOrderList, OrderStatus, UserOrderList } from "../types/data-type";
+import { Address, AdminOrderDetail, AdminOrderList, BulkStatusRes, OrderListQuery, OrderStatus, UserOrderList } from "../types/data-type";
 
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
     const response = await fetch(`/api${path}`, {
@@ -21,8 +21,14 @@ async function request<T>(path: string, method = 'GET', body?: unknown): Promise
 export const orderService = {
     GetAddress: () => request<{ address: Address | null }>('/address'),
     SaveAddress: (a: Address) => request<{ message: string }>('/address', 'POST', a),
-    ListOrders: (page: number, status: string, q: string) =>
-        request<AdminOrderList>(`/admin/order?${new URLSearchParams({ page: String(page), status, q })}`),
+    ListOrders: (f: OrderListQuery) =>
+        request<AdminOrderList>(`/admin/order?${new URLSearchParams({
+            page: String(f.page), status: f.status, q: f.q, from: f.from, to: f.to,
+        })}`),
+    GetOrderDetails: (ids: number[]) =>
+        request<AdminOrderDetail[]>(`/admin/orders/details?ids=${ids.join(",")}`),
+    BulkUpdateStatus: (ids: number[], status: OrderStatus) =>
+        request<BulkStatusRes>('/admin/orders/status', 'PATCH', { ids, status }),
     GetOrder: (id: number) => request<AdminOrderDetail>(`/admin/order/${id}`),
     UpdateStatus: (id: number, status: OrderStatus, tracking_code: string) =>
         request<{ message: string }>(`/admin/order/${id}/status`, 'PATCH', { status, tracking_code }),

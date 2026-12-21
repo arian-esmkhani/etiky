@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { orderService } from "../service/order-service";
 import { ApiError } from "../types/api-type";
-import { Address, OrderStatus } from "../types/data-type";
+import { Address, OrderListQuery, OrderStatus } from "../types/data-type";
 import { toHookError } from "../lib/auth";
 
 const MESSAGES: Partial<Record<ApiError['type'], string>> = {
@@ -31,13 +31,17 @@ export const useOrder = () => {
 
     const getAddress = useCallback(() => call(orderService.GetAddress), [call]);
     const saveAddress = useCallback((a: Address) => call(() => orderService.SaveAddress(a)), [call]);
-    const listOrders = useCallback((page: number, status: string, q: string) =>
-        call(() => orderService.ListOrders(page, status, q)), [call]);
+    const listOrders = useCallback((q: OrderListQuery) =>
+        call(() => orderService.ListOrders(q)), [call]);
+    const getOrderDetails = useCallback((ids: number[]) =>
+        call(() => orderService.GetOrderDetails(ids)), [call]);
+    const bulkUpdateStatus = useCallback((ids: number[], status: OrderStatus) =>
+        call(() => orderService.BulkUpdateStatus(ids, status)), [call]);
     const getOrder = useCallback((id: number) => call(() => orderService.GetOrder(id)), [call]);
     const updateStatus = useCallback((id: number, status: OrderStatus, code: string) =>
         call(() => orderService.UpdateStatus(id, status, code)), [call]);
     const listMyOrders = useCallback((page: number) =>
         call(() => orderService.ListMyOrders(page)), [call]);
 
-    return { loading, getAddress, saveAddress, listOrders, listMyOrders, getOrder, updateStatus };
+    return { loading, getAddress, saveAddress, listOrders, listMyOrders, getOrder, getOrderDetails, updateStatus, bulkUpdateStatus };
 };

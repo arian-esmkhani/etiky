@@ -47,3 +47,33 @@ export const MAHEX_TRACKING_URL = "https://mahex.com/tracking";
 
 // Steps shown in the customer's progress bar
 export const STATUS_STEPS: OrderStatus[] = ["paid", "preparing", "shipped", "delivered"];
+
+export const ORDER_TABS: { value: OrderStatus | ""; label: string }[] = [
+    { value: "", label: "همه" },
+    { value: "paid", label: "در انتظار آماده‌سازی" },
+    { value: "preparing", label: "آماده‌سازی" },
+    { value: "shipped", label: "تحویل به پست" },
+    { value: "delivered", label: "تحویل داده شده" },
+    { value: "failed", label: "ناموفق" },
+];
+
+export type DatePreset = "all" | "today" | "week";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// Local (browser) date as YYYY-MM-DD
+export const toISODate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+export function presetRange(preset: DatePreset): { from: string; to: string } {
+    const now = new Date();
+    if (preset === "today") {
+        const today = toISODate(now);
+        return { from: today, to: today };
+    }
+    if (preset === "week") {
+        const start = new Date(now);
+        start.setDate(start.getDate() - 6);
+        return { from: toISODate(start), to: toISODate(now) };
+    }
+    return { from: "", to: "" };
+}

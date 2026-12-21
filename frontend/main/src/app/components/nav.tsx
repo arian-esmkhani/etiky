@@ -78,7 +78,7 @@ export function AppNav() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-red-100/20 backdrop-blur-lg">
+      <header className="sticky top-0 z-50 bg-red-100/20 backdrop-blur-lg print:hidden">
         <HeaderBanner />
         
         <div className="w-full">
@@ -160,7 +160,7 @@ export function AppNav() {
       </header>
 
       <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white shadow-lg
-      border-t border-gray-200 z-50 pb-safe">
+      border-t border-gray-200 z-50 pb-safe print:hidden">
         <div className="flex justify-around items-center py-2">
           {mobileRoutes.map((route) => {
             const Icon = route.icon;
@@ -186,7 +186,7 @@ export function AppNav() {
         </div>
       </div>
       
-      <div className="md:hidden h-8"></div>
+      <div className="md:hidden h-8 print:hidden"></div>
     </>
   );
 }

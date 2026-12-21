@@ -254,6 +254,20 @@ export interface AdminOrderDetail {
 export interface AdminOrderList {
     orders: AdminOrderSummary[] | null;
     has_next: boolean;
+    counts: Record<string, number> | null;
+}
+
+export interface OrderListQuery {
+    page: number;
+    status: OrderStatus | "";
+    q: string;
+    from: string; // YYYY-MM-DD, "" = no limit
+    to: string;
+}
+
+export interface BulkStatusRes {
+    updated: number;
+    skipped: number;
 }
 
 // admin products
