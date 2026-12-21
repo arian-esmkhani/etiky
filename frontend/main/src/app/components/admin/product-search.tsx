@@ -11,6 +11,7 @@ const STATE_OPTIONS: SelectOption[] = [
     { value: "", label: "همه محصولات" },
     { value: "active", label: "فعال" },
     { value: "deleted", label: "حذف موقت شده" },
+    { value: "low", label: "کم‌موجود و ناموجود" },
 ];
 
 interface ProductSearchProps {

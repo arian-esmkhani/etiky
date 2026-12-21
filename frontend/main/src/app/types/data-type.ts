@@ -257,7 +257,7 @@ export interface AdminOrderList {
 }
 
 // admin products
-export type AdminProductState = '' | 'active' | 'deleted';
+export type AdminProductState = '' | 'active' | 'deleted' | 'low';
 
 export interface AdminProductSummary {
     id: number;
@@ -340,4 +340,9 @@ export interface DashboardRes {
     week_orders: number;
     low_stock: DashboardStockProduct[] | null;
     top_products: DashboardTopProduct[] | null;
+}
+
+export interface QuickEditReq {
+    price?: number;
+    count?: number;
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useProduct } from "@/app/hooks/use-product";
 import { useProductSearch } from "@/app/hooks/use-product-search";
-import { AdminProductDetail } from "@/app/types/data-type";
+import { AdminProductDetail, QuickEditReq } from "@/app/types/data-type";
 import { useToast } from "@/app/ui/toast";
 import { AppButton } from "@/app/ui/button";
 import { ProductSearch } from "@/app/components/admin/product-search";
@@ -32,6 +32,7 @@ export default function AdminProductPage() {
         removeProductImages,
         addShippedImages,
         removeShippedImages,
+        quickEditProduct,
     } = useProduct();
     const list = useProductSearch();
     const toast = useToast();
@@ -146,6 +147,14 @@ export default function AdminProductPage() {
         }
     };
 
+    const handleQuickEdit = async (id: number, patch: QuickEditReq): Promise<boolean> => {
+        const res = await run(() => quickEditProduct(id, patch));
+        if (!res) return false;
+        toast.success("ذخیره شد");
+        list.reload();
+        return true;
+    };
+
     return (
         <div className="max-w-5xl mx-auto px-3 lg:mt-2 space-y-6 pb-28 md:pb-8" dir="rtl">
             <div>
@@ -173,6 +182,7 @@ export default function AdminProductPage() {
                     page={list.page}
                     onSelect={loadProduct}
                     onPageChange={list.setPage}
+                    onQuickEdit={handleQuickEdit}
                 />
             )}
 
