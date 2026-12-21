@@ -51,6 +51,7 @@ type AdminOrderDetail struct {
 type AdminOrderList struct {
 	Orders  []AdminOrderSummary `json:"orders"`
 	HasNext bool                `json:"has_next"`
+	Counts  map[string]uint64   `json:"counts"` // per status, ignores the status filter
 }
 
 type UpdateOrderStatusReq struct {
@@ -75,4 +76,23 @@ type UserOrder struct {
 type UserOrderList struct {
 	Orders  []UserOrder `json:"orders"`
 	HasNext bool        `json:"has_next"`
+}
+
+// From/To are YYYY-MM-DD (inclusive); "" means no limit.
+type OrderListFilter struct {
+	Status string
+	Query  string
+	From   string
+	To     string
+	Page   uint8
+}
+
+type BulkStatusReq struct {
+	IDs    []uint64 `json:"ids"`
+	Status string   `json:"status"`
+}
+
+type BulkStatusRes struct {
+	Updated int64 `json:"updated"`
+	Skipped int64 `json:"skipped"`
 }

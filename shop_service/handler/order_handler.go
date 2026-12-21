@@ -8,6 +8,7 @@ import (
 	"fiber-app/repo"
 	"fiber-app/service"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -73,11 +74,88 @@ func (h *OrderHandler) SaveAddress(c *fiber.Ctx) error {
 	return c.JSON(fiber.Map{"message": "address saved"})
 }
 
+const maxBulkOrders = 50
+
+// normalizeOrderIDs removes duplicates; ok is false for an empty, oversized or invalid list.
+func normalizeOrderIDs(ids []uint64) ([]uint64, bool) {
+	if len(ids) == 0 || len(ids) > maxBulkOrders {
+		return nil, false
+	}
+	seen := make(map[uint64]bool, len(ids))
+	unique := make([]uint64, 0, len(ids))
+	for _, id := range ids {
+		if id == 0 {
+			return nil, false
+		}
+		if !seen[id] {
+			seen[id] = true
+			unique = append(unique, id)
+		}
+	}
+	return unique, true
+}
+
 func (h *OrderHandler) ListOrders(c *fiber.Ctx) error {
 	ctx, cancel := orderCtx(c)
 	defer cancel()
 
-	res, err := h.service.List(ctx, c.Query("status"), c.Query("q"), helper.GetPage(c))
+	f := dto.OrderListFilter{
+		Status: c.Query("status"),
+		Query:  c.Query("q"),
+		From:   c.Query("from"),
+		To:     c.Query("to"),
+		Page:   helper.GetPage(c),
+	}
+	if badField := helper.ValidateOrderFilter(f); badField != "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid field: " + badField})
+	}
+
+	res, err := h.service.List(ctx, f)
+	if err != nil {
+		return orderError(c, err)
+	}
+	return c.JSON(res)
+}
+
+func (h *OrderHandler) ListDetails(c *fiber.Ctx) error {
+	ctx, cancel := orderCtx(c)
+	defer cancel()
+
+	var ids []uint64
+	for _, part := range strings.Split(c.Query("ids"), ",") {
+		id, err := strconv.ParseUint(part, 10, 64)
+		if err != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid order IDs"})
+		}
+		ids = append(ids, id)
+	}
+	ids, ok := normalizeOrderIDs(ids)
+	if !ok {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid order IDs"})
+	}
+
+	orders, err := h.service.FindByIDs(ctx, ids)
+	if err != nil {
+		return orderError(c, err)
+	}
+	return c.JSON(orders)
+}
+
+func (h *OrderHandler) BulkUpdateStatus(c *fiber.Ctx) error {
+	ctx, cancel := orderCtx(c)
+	defer cancel()
+
+	var req dto.BulkStatusReq
+	if c.BodyParser(&req) != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid request"})
+	}
+	ids, ok := normalizeOrderIDs(req.IDs)
+	if !ok {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid order IDs"})
+	}
+	req.IDs = ids
+
+	res, err := h.service.BulkUpdateStatus(ctx, req)
 	if err != nil {
 		return orderError(c, err)
 	}

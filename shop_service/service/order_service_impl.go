@@ -30,8 +30,25 @@ func (s *orderService) SaveAddress(ctx context.Context, userId uint64, a dto.Add
 	return s.repo.SaveAddress(ctx, userId, a)
 }
 
-func (s *orderService) List(ctx context.Context, status, query string, page uint8) (dto.AdminOrderList, error) {
-	return s.repo.List(ctx, status, strings.TrimSpace(query), page)
+func (s *orderService) List(ctx context.Context, f dto.OrderListFilter) (dto.AdminOrderList, error) {
+	f.Query = strings.TrimSpace(f.Query)
+	return s.repo.List(ctx, f)
+}
+
+func (s *orderService) FindByIDs(ctx context.Context, ids []uint64) ([]dto.AdminOrderDetail, error) {
+	return s.repo.FindByIDs(ctx, ids)
+}
+
+// Shipping needs a tracking code per order, so only "preparing" can be applied in bulk.
+func (s *orderService) BulkUpdateStatus(ctx context.Context, req dto.BulkStatusReq) (dto.BulkStatusRes, error) {
+	if req.Status != "preparing" {
+		return dto.BulkStatusRes{}, repo.ErrInvalidTransition
+	}
+	updated, err := s.repo.BulkUpdateStatus(ctx, req.IDs, previousStatus[req.Status], req.Status)
+	if err != nil {
+		return dto.BulkStatusRes{}, err
+	}
+	return dto.BulkStatusRes{Updated: updated, Skipped: int64(len(req.IDs)) - updated}, nil
 }
 
 func (s *orderService) FindByID(ctx context.Context, id uint64) (*dto.AdminOrderDetail, error) {
