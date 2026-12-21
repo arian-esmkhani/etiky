@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fiber-app/dto"
 	"fiber-app/helper"
+	"fiber-app/repo"
 	"fiber-app/service"
 	"mime/multipart"
 	"net/http"
@@ -501,7 +502,7 @@ func (h *ProductHandler) SearchProducts(c *fiber.Ctx) error {
 	}
 
 	state := c.Query("state")
-	if state != "" && state != "active" && state != "deleted" {
+	if state != "" && state != "active" && state != "deleted" && state != "low" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid state"})
 	}
 
@@ -585,4 +586,33 @@ func (h *ProductHandler) ChangePrices(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(dto.PriceChangeRes{Updated: updated})
+}
+
+func (h *ProductHandler) QuickEditProduct(c *fiber.Ctx) error {
+	ctx, cancel := context.WithTimeout(c.UserContext(), 3*time.Second)
+	defer cancel()
+
+	id, err := strconv.ParseUint(c.Params("id"), 10, 64)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid product ID"})
+	}
+
+	var req dto.QuickEditReq
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid request body"})
+	}
+	if badField := helper.ValidateQuickEdit(req); badField != "" {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid field: " + badField})
+	}
+
+	if err := h.service.QuickEditProduct(ctx, id, req); err != nil {
+		if errors.Is(err, repo.ErrProductNotFound) {
+			return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"message": "product not found"})
+		}
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": internalServerErrorMassage,
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{"message": "Product updated successfully"})
 }

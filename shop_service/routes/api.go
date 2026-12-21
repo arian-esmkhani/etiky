@@ -82,6 +82,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	admin.Post("/product/:id/shipped", productHandler.AddShippedImages)
 	admin.Delete("/product/:id/shipped", productHandler.RemoveShippedImages)
 	admin.Patch("/products/prices", productHandler.ChangePrices)
+	admin.Patch("/product/:id/quick", productHandler.QuickEditProduct)
 	admin.Post("/signup", userHandler.CreateAdminUser)
 	admin.Get("/dashboard", dashboardHandler.Get)
 

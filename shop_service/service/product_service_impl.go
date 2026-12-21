@@ -461,3 +461,11 @@ func (s *productService) ChangePrices(ctx context.Context, req dto.PriceChangeRe
 	}
 	return updated, nil
 }
+
+func (s *productService) QuickEditProduct(ctx context.Context, id uint64, req dto.QuickEditReq) error {
+	if err := s.repo.QuickUpdate(ctx, id, req); err != nil {
+		log.Errorf("Failed to quick edit product ID %d: %v", id, err)
+		return err
+	}
+	return nil
+}

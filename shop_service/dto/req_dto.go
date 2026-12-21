@@ -82,3 +82,9 @@ type PriceChangeReq struct {
 	MinPrice uint32  `json:"min_price"`
 	MaxPrice uint32  `json:"max_price"`
 }
+
+// Both fields are optional; nil means "leave unchanged".
+type QuickEditReq struct {
+	Price *int64 `json:"price"`
+	Count *int64 `json:"count"`
+}

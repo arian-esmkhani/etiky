@@ -21,4 +21,5 @@ type IProductService interface {
 	AddShippedImages(ctx context.Context, id uint64, files []*multipart.FileHeader) error
 	RemoveShippedImages(ctx context.Context, id uint64, imagePaths []string) error
 	ChangePrices(ctx context.Context, req dto.PriceChangeReq) (int64, error)
+	QuickEditProduct(ctx context.Context, id uint64, req dto.QuickEditReq) error
 }

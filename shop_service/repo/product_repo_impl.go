@@ -24,6 +24,11 @@ func NewProductRepo(db *pgxpool.Pool) IProductRepo {
 
 var errProductNotFound error = errors.New("Product not found or already deleted")
 
+var ErrProductNotFound = errProductNotFound
+
+// Keep in sync with lowStockThreshold in the dashboard service
+const lowStockLimit = 5
+
 const adminProductPageSize = 15
 
 var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
@@ -39,14 +44,15 @@ func (r *productRepo) Search(ctx context.Context, q, state string, page uint8) (
 			deleted_at IS NOT NULL
 		FROM products
 		WHERE ($5 = '' OR (deleted_at IS NOT NULL) = ($5 = 'deleted'))
+			AND ($5 <> 'low' OR COALESCE(count, 0) <= $6)
 			AND ($1 = '' OR id::text = $1
 				OR name ILIKE '%' || $2 || '%'
 				OR mark ILIKE '%' || $2 || '%'
 				OR EXISTS (SELECT 1 FROM unnest(tags) AS t WHERE t ILIKE '%' || $2 || '%')
 				OR EXISTS (SELECT 1 FROM unnest(features) AS f WHERE f ILIKE '%' || $2 || '%'))
-		ORDER BY id DESC
+		ORDER BY CASE WHEN $5 = 'low' THEN COALESCE(count, 0) END ASC, id DESC
 		LIMIT $3 OFFSET $4
-	`, q, likeEscaper.Replace(q), adminProductPageSize+1, int(page)*adminProductPageSize, state)
+	`, q, likeEscaper.Replace(q), adminProductPageSize+1, int(page)*adminProductPageSize, state, lowStockLimit)
 	if err != nil {
 		return dto.AdminProductList{}, fmt.Errorf("failed to search products: %w", err)
 	}
@@ -465,4 +471,39 @@ func (r *productRepo) UpdateShippedImages(ctx context.Context, id uint64, images
 		return errProductNotFound
 	}
 	return nil
+}
+
+// QuickUpdate changes only price and/or stock of an active product.
+// The row is locked like every other stock flow, and cart price snapshots are synced.
+func (r *productRepo) QuickUpdate(ctx context.Context, id uint64, req dto.QuickEditReq) error {
+	return pgx.BeginFunc(ctx, r.db, func(tx pgx.Tx) error {
+		if err := lockProduct(ctx, tx, id); err != nil {
+			return err
+		}
+
+		var price int64
+		err := tx.QueryRow(ctx, `
+			UPDATE products SET
+				price = COALESCE($2::bigint, price),
+				count = COALESCE($3::int, count),
+				updated_at = NOW()
+			WHERE id = $1 AND deleted_at IS NULL
+			RETURNING price
+		`, id, req.Price, req.Count).Scan(&price)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return errProductNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("failed to quick update product %d: %w", id, err)
+		}
+
+		if req.Price != nil {
+			_, err = tx.Exec(ctx,
+				`UPDATE carts SET price = $2 WHERE product_id = $1 AND price <> $2`, id, price)
+			if err != nil {
+				return fmt.Errorf("failed to sync cart prices of product %d: %w", id, err)
+			}
+		}
+		return nil
+	})
 }

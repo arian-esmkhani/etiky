@@ -20,4 +20,5 @@ type IProductRepo interface {
 	FindVariants(ctx context.Context, modelCode string) ([]dto.VariantDto, error)
 	UpdateShippedImages(ctx context.Context, id uint64, images []string) error
 	BulkUpdatePrices(ctx context.Context, req dto.PriceChangeReq) (int64, error)
+	QuickUpdate(ctx context.Context, id uint64, req dto.QuickEditReq) error
 }
