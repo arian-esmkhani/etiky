@@ -66,6 +66,19 @@ export const useSlider = () => {
         }
     }, []);
 
+    const getArticles = useCallback(async (tag?: string) => {
+        setLoading(true);
+        setError(null);
+        try {
+            return await sliderService.GetArticles(tag);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "An error occurred");
+            return null;
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
     return {
         loading,
         error,
@@ -73,5 +86,6 @@ export const useSlider = () => {
         getBestSelling,
         getCheapest,
         getByFilter,
+        getArticles,
     };
 }

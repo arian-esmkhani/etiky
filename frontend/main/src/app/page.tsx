@@ -1,3 +1,5 @@
+import { ArticleSlider } from "./components/article-slider";
+import { ArticlesDivider } from "./components/articles-divider";
 import { BestSellingSlider } from "./components/best-selling-slider";
 import { CheapestSlider } from "./components/cheapest-slider";
 import { DiscountSlider } from "./components/discount-slider";
@@ -18,6 +20,8 @@ export default function Home() {
       <SetSlider/>
       <TrendSlider/>
       <CheapestSlider/>
+      <ArticleSlider title="جدیدترین مقالات" intro={<ArticlesDivider/>}/>
+      <ArticleSlider title="راهنمای خرید" tag="راهنمای خرید"/>
     </div>
   )
 }

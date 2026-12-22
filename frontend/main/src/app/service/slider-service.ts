@@ -1,4 +1,4 @@
-import { PreviewProductDto, ProductFilterDto } from "../types/data-type";
+import { ArticlePreviewDto, PreviewProductDto, ProductFilterDto } from "../types/data-type";
 
 
 // Base API path for slider-related endpoints.
@@ -61,6 +61,11 @@ export const sliderService = {
     }
 
     return response.json() as Promise<PreviewProductDto[]>;
+  },
+
+  async GetArticles(tag = ""): Promise<ArticlePreviewDto[]> {
+    const query = tag ? `?tag=${encodeURIComponent(tag)}` : "";
+    return fetchSliderData<ArticlePreviewDto[]>(`articles${query}`);
   },
 
 };

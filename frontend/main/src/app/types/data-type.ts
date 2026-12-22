@@ -400,3 +400,12 @@ export interface PushKeyRes {
 export interface StockAlertStatusRes {
     waiting: boolean;
 }
+
+// Article preview for home page sliders
+export interface ArticlePreviewDto {
+    id: number;
+    title: string;
+    slug: string;
+    img_url: string;
+    published_at: string;
+}
