@@ -11,6 +11,7 @@ import { buildAuthUrl, LOGIN_PATH } from '@/app/lib/auth';
 import { useState, useCallback, useEffect } from "react";
 import { useFinder } from '../hooks/use-finder';
 import { ProfileMenu } from "./profile-menu";
+import { NotificationBell } from "./notifications/notification-bell";
 
 const Routes = [
   { path: '/', label: 'خانه', icon: Home },
@@ -90,6 +91,12 @@ export function AppNav() {
               hidden md:block">
                 <ShoppingCart size={20}/>
               </Link>
+              {!loading && isAuthenticated && (
+                <>
+                  <NotificationBell />
+                  <ProfileMenu />
+                </>
+              )}
               {!loading && !isAuthenticated && (
                   <>
                       <span className="text-gray-600 text-2xl hidden md:block">|</span>

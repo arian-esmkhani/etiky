@@ -53,6 +53,13 @@ export function ProductDetails({
                 <TomanIcon className="w-3 h-3 text-gray-500" />
             </InfoRow>
             <InfoRow label="موجودی">{product.count.toLocaleString('fa-IR')}</InfoRow>
+            {product.waiting_count > 0 && (
+                <InfoRow label="منتظر موجود شدن">
+                    <span className="font-bold text-[rgb(217,47,74)]">
+                        {product.waiting_count.toLocaleString('fa-IR')} نفر
+                    </span>
+                </InfoRow>
+            )}
             <InfoRow label="تعداد فروش">{product.sales_count.toLocaleString('fa-IR')}</InfoRow>
             <InfoRow label="ویژگی‌ها">{(product.features ?? []).join("، ") || "—"}</InfoRow>
             <InfoRow label="تگ‌ها">{(product.tags ?? []).join("، ") || "—"}</InfoRow>

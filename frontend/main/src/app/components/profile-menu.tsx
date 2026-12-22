@@ -8,6 +8,7 @@ import { useAuth } from "../hooks/use-auth";
 import { useAuthStatus } from "../ui/auth-provider";
 import { useToast } from "../ui/toast";
 import { cn } from "../lib/utils";
+import { usePush } from "../hooks/use-push";
 
 const LINKS = [
   { href: "/orders", label: "سفارشات من", icon: Package },
@@ -28,6 +29,7 @@ export function ProfileMenu() {
   const { logout, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { detach } = usePush();
 
   useEffect(() => {
     if (!open) return;
@@ -40,6 +42,7 @@ export function ProfileMenu() {
 
   const handleLogout = async () => {
     try {
+      await detach(); // this browser must stop receiving this user's pushes
       await logout();
       setAuthenticated(false);
       setOpen(false);

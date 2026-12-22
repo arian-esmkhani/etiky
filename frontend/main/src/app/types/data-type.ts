@@ -287,8 +287,8 @@ export interface AdminProductSummary {
 
 export interface AdminProductDetail extends ProductDto {
     is_deleted: boolean;
+    waiting_count: number;
 }
-
 export interface AdminProductList {
     products: AdminProductSummary[];
     has_next: boolean;
@@ -359,4 +359,44 @@ export interface DashboardRes {
 export interface QuickEditReq {
     price?: number;
     count?: number;
+}
+
+// notifications
+export type NotificationType = 'message' | 'stock' | 'order';
+export type NotificationAudience = 'all' | 'user';
+
+export interface UserNotification {
+    id: number;
+    type: NotificationType;
+    title: string;
+    body: string;
+    link: string;
+    read: boolean;
+    created_at: string;
+}
+
+export interface NotificationList {
+    notifications: UserNotification[] | null;
+    has_next: boolean;
+}
+
+export interface NotificationSendReq {
+    mode: NotificationAudience;
+    number: string;
+    title: string;
+    body: string;
+    link: string;
+}
+
+export interface NotificationSendRes {
+    sent: number;
+}
+
+export interface PushKeyRes {
+    public_key: string;
+    enabled: boolean;
+}
+
+export interface StockAlertStatusRes {
+    waiting: boolean;
 }

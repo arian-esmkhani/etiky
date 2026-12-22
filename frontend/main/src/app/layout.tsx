@@ -4,6 +4,7 @@ import { ToastProvider } from "./ui/toast";
 import { AuthProvider } from "./ui/auth-provider";
 import '@fontsource/vazirmatn'
 import { AppNav } from "./components/nav";
+import { NotificationProvider } from "./ui/notification-provider";
 
 export const metadata: Metadata = {
   title: "فروشگاه اینترنتی اکسسوری",
@@ -25,12 +26,14 @@ export default function RootLayout({
       <body>
         <ToastProvider>
           <AuthProvider>
-            <AppNav/>
-            <main>
-              {children}
-            </main>
-            <footer>
-            </footer>
+            <NotificationProvider>
+              <AppNav/>
+              <main>
+                {children}
+              </main>
+              <footer>
+              </footer>
+            </NotificationProvider>
           </AuthProvider>
         </ToastProvider>
       </body>
