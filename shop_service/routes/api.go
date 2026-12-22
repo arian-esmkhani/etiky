@@ -15,7 +15,8 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	productHandler *handler.ProductHandler, cartHandler *handler.CartHandler,
 	paymentHandler *handler.PaymentHandler, articleHandler *handler.ArticleHandler,
 	orderHandler *handler.OrderHandler, wishlistHandler *handler.WishlistHandler,
-	dashboardHandler *handler.DashboardHandler, jwt *helper.JWT) {
+	dashboardHandler *handler.DashboardHandler, notificationHandler *handler.NotificationHandler,
+	stockAlertHandler *handler.StockAlertHandler, jwt *helper.JWT) {
 
 	api := app.Group("/api",
 		middleware.Compression(),
@@ -87,6 +88,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	admin.Get("/dashboard", dashboardHandler.Get)
 	admin.Get("/orders/details", orderHandler.ListDetails)
 	admin.Patch("/orders/status", orderHandler.BulkUpdateStatus)
+	admin.Post("/notification", notificationHandler.Send)
 
 	address := api.Group("/address", middleware.Auth(jwt), middleware.DefaultLimiter())
 	address.Get("", orderHandler.GetAddress)
@@ -101,6 +103,22 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	wishlist.Get("/status", wishlistHandler.Status)
 	wishlist.Post("/:id", wishlistHandler.Add)
 	wishlist.Delete("/:id", wishlistHandler.Remove)
+
+	// Notification routes (polled by the nav bell, so no shared per-IP limiter)
+	notification := api.Group("/notification", middleware.Auth(jwt))
+	notification.Get("", notificationHandler.List)
+	notification.Get("/unread", notificationHandler.Unread)
+	notification.Patch("/read", notificationHandler.MarkAllRead)
+	notification.Patch("/:id/read", notificationHandler.MarkRead)
+	notification.Get("/push/key", notificationHandler.PushKey)
+	notification.Post("/push", notificationHandler.SavePush)
+	notification.Delete("/push", notificationHandler.DeletePush)
+
+	// Stock alert routes
+	stockAlert := api.Group("/stock-alert", middleware.Auth(jwt), middleware.DefaultLimiter())
+	stockAlert.Get("/status", stockAlertHandler.Status)
+	stockAlert.Post("/:id", stockAlertHandler.Subscribe)
+	stockAlert.Delete("/:id", stockAlertHandler.Unsubscribe)
 
 	// Product routes
 	product := api.Group("/product", middleware.DefaultLimiter())

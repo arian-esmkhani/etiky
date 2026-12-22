@@ -15,7 +15,8 @@ type AdminProductSummary struct {
 
 type AdminProductDetail struct {
 	ProductDto
-	IsDeleted bool `json:"is_deleted"`
+	WaitingCount uint64 `json:"waiting_count"`
+	IsDeleted    bool   `json:"is_deleted"`
 }
 
 type AdminProductList struct {

@@ -347,13 +347,14 @@ func (r *productRepo) FindByIDAdmin(ctx context.Context, id uint64) (*dto.AdminP
 			(price * (100 - discount) / 100)::BIGINT,
 			COALESCE(model_code, ''), COALESCE(variant, ''),
 			COALESCE(shipped_images, ARRAY[]::text[]),
+			(SELECT COUNT(*) FROM stock_alerts a WHERE a.product_id = products.id AND a.notified_at IS NULL),
 			deleted_at IS NOT NULL
 		FROM products
 		WHERE id = $1
 	`, id).Scan(
 		&p.ID, &p.Name, &p.Description, &p.ImageUrl, &p.Mark, &p.Price, &p.Discount,
 				&p.SalesCount, &p.Count, &p.Images, &p.Features, &p.Tags, &p.FinalPrice,
-				&p.ModelCode, &p.Variant, &p.ShippedImages, &p.IsDeleted,
+						&p.ModelCode, &p.Variant, &p.ShippedImages, &p.WaitingCount, &p.IsDeleted,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

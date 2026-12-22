@@ -94,10 +94,17 @@ func main() {
 	dashboardService := service.NewDashboardService(dashboardRepo)
 	dashboardHandler := handler.NewDashboardHandler(dashboardService)
 
+	pushConfig := config.LoadPush()
+	notificationRepo := repo.NewNotificationRepo(db)
+	notificationService := service.NewNotificationService(notificationRepo)
+	notificationHandler := handler.NewNotificationHandler(notificationService, pushConfig)
+	stockAlertService := service.NewStockAlertService(repo.NewStockAlertRepo(db))
+	stockAlertHandler := handler.NewStockAlertHandler(stockAlertService)
+
 	// Register all API routes with the configured handler
 	routes.SetupAPIRoutes(app, sliderHandler, finderHandler, userHandler, productHandler,
 		cartHandler, paymentHandler, articleHandler, orderHandler, wishlistHandler,
-		dashboardHandler, jwt)
+		dashboardHandler, notificationHandler, stockAlertHandler, jwt)
 
     // Expose Prometheus-style metrics endpoint
     app.Get("/metrics", monitor.New(monitor.Config{
@@ -109,6 +116,12 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	go jobs.StartJob(ctx)
+
+	if pushConfig.Enabled() {
+		go service.NewPushWorker(notificationRepo, helper.NewWebPush(pushConfig)).Start(ctx)
+	} else {
+		log.Warn("VAPID keys not set: browser push is disabled (in-app notifications still work)")
+	}
 
 	// Start HTTP server
 	log.Fatal(app.Listen(getEnv("APP_PORT", ":5002")))
