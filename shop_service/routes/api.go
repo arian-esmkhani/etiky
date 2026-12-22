@@ -32,6 +32,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	slider.Get("/best-selling", sliderHandler.GetBestSellingProducts)
 	slider.Get("/cheapest", sliderHandler.GetCheapestProducts)
 	slider.Post("/filter", sliderHandler.GetCheapestProductsByFilter)
+	slider.Get("/articles", sliderHandler.GetArticles)
 
 	// Finder routes
 	finder := api.Group("/finder", middleware.DefaultLimiter())

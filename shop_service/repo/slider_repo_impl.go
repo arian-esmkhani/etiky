@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/gofiber/fiber/v2/log"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -221,4 +222,29 @@ func (r sliderRepo) GetCheapestProductsByFilter(ctx context.Context,
 	}
 
 	return products, nil
+}
+
+const articleSliderLimit uint8 = 8
+
+// GetArticles returns the newest published articles that have a cover image.
+// An empty tag means no tag filter.
+func (r sliderRepo) GetArticles(ctx context.Context, tag string) ([]dto.ArticlePreviewDto, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT id, title, slug, COALESCE(img_url, ''), published_at
+		FROM articles
+		WHERE deleted_at IS NULL AND status = 'published'
+			AND COALESCE(img_url, '') <> ''
+			AND ($1::text = '' OR tags @> ARRAY[$1::text])
+		ORDER BY published_at DESC
+		LIMIT $2
+	`, tag, articleSliderLimit)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query article slider (tag: %s): %v", tag, err)
+	}
+
+	articles, err := pgx.CollectRows(rows, pgx.RowToStructByPos[dto.ArticlePreviewDto])
+	if err != nil {
+		return nil, fmt.Errorf("failed to scan article slider (tag: %s): %v", tag, err)
+	}
+	return articles, nil
 }

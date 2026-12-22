@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"fiber-app/dto"
+	"fiber-app/helper"
 	"fiber-app/service"
 	"time"
 
@@ -129,4 +130,28 @@ func (h *SliderHandler) GetCheapestProductsByFilter(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(slider)
+}
+
+// Returns the newest published articles, optionally filtered by tag.
+// Response: 200 OK with []dto.ArticlePreviewDto (empty array when none), 400 on bad tag, 500 on error.
+func (h *SliderHandler) GetArticles(c *fiber.Ctx) error {
+	reqCtx := c.Context()
+	ctx, cancel := context.WithTimeout(reqCtx, 3*time.Second)
+	defer cancel()
+
+	tag := c.Query("tag", "")
+	if !helper.ValidFilterValue(tag) {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": invalidCategory,
+		})
+	}
+
+	articles, err := h.service.GetArticles(ctx, tag)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": internalServerErrorMassage,
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(articles)
 }

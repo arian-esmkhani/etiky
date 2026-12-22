@@ -11,4 +11,5 @@ type ISliderRepo interface {
 	GetCheapestProducts(ctx context.Context) ([]dto.PreviewProductDto, error)
 	GetBestSellingProducts(ctx context.Context) ([]dto.PreviewProductDto, error)
 	GetCheapestProductsByFilter(ctx context.Context, filter dto.ProductFilterDto) ([]dto.PreviewProductDto, error)
+	GetArticles(ctx context.Context, tag string) ([]dto.ArticlePreviewDto, error)
 }

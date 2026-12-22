@@ -52,3 +52,12 @@ func (s *sliderService) GetCheapestProductsByFilter(ctx context.Context,
 	}
 	return slider, nil
 }
+
+func (s *sliderService) GetArticles(ctx context.Context, tag string) ([]dto.ArticlePreviewDto, error) {
+	articles, err := s.repo.GetArticles(ctx, tag)
+	if err != nil {
+		log.Errorf("Failed to get slider articles (tag: %s): %v", tag, err)
+		return nil, err
+	}
+	return articles, nil
+}

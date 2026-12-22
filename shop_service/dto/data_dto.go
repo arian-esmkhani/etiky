@@ -131,3 +131,13 @@ type OrderDto struct {
 	Authority string `json:"authority"`
 	Status    string `json:"status"`
 }
+
+// Article preview for home page sliders
+// Field order must match the SELECT in sliderRepo.GetArticles
+type ArticlePreviewDto struct {
+	ID          uint64    `json:"id"`
+	Title       string    `json:"title"`
+	Slug        string    `json:"slug"`
+	ImgUrl      string    `json:"img_url"`
+	PublishedAt time.Time `json:"published_at"`
+}
