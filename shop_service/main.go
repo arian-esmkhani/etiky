@@ -101,10 +101,16 @@ func main() {
 	stockAlertService := service.NewStockAlertService(repo.NewStockAlertRepo(db))
 	stockAlertHandler := handler.NewStockAlertHandler(stockAlertService)
 
+	siteRepo, err := repo.NewSiteRepo()
+	if err != nil {
+		log.Fatalf("Failed to load site content: %v", err)
+	}
+	siteHandler := handler.NewSiteHandler(service.NewSiteService(siteRepo))
+
 	// Register all API routes with the configured handler
 	routes.SetupAPIRoutes(app, sliderHandler, finderHandler, userHandler, productHandler,
 		cartHandler, paymentHandler, articleHandler, orderHandler, wishlistHandler,
-		dashboardHandler, notificationHandler, stockAlertHandler, jwt)
+		dashboardHandler, notificationHandler, stockAlertHandler, siteHandler, jwt)
 
     // Expose Prometheus-style metrics endpoint
     app.Get("/metrics", monitor.New(monitor.Config{

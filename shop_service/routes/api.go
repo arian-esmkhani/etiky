@@ -16,7 +16,8 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	paymentHandler *handler.PaymentHandler, articleHandler *handler.ArticleHandler,
 	orderHandler *handler.OrderHandler, wishlistHandler *handler.WishlistHandler,
 	dashboardHandler *handler.DashboardHandler, notificationHandler *handler.NotificationHandler,
-	stockAlertHandler *handler.StockAlertHandler, jwt *helper.JWT) {
+	stockAlertHandler *handler.StockAlertHandler, siteHandler *handler.SiteHandler,
+	jwt *helper.JWT) {
 
 	api := app.Group("/api",
 		middleware.Compression(),
@@ -25,6 +26,8 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 
 	// Serve static images from storage directory
 	api.Static("/images", "../storage/images")
+
+	api.Get("/site", siteHandler.Get)
 
 	// Slider routes
 	slider := api.Group("/slider", middleware.DefaultLimiter())
@@ -90,6 +93,10 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	admin.Get("/orders/details", orderHandler.ListDetails)
 	admin.Patch("/orders/status", orderHandler.BulkUpdateStatus)
 	admin.Post("/notification", notificationHandler.Send)
+	admin.Put("/site/banner", siteHandler.UpdateBanner)
+	admin.Post("/site/slides", siteHandler.AddSlide)
+	admin.Patch("/site/slides/:id", siteHandler.UpdateSlide)
+	admin.Delete("/site/slides/:id", siteHandler.DeleteSlide)
 
 	address := api.Group("/address", middleware.Auth(jwt), middleware.DefaultLimiter())
 	address.Get("", orderHandler.GetAddress)
