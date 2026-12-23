@@ -225,6 +225,25 @@ func (h *FinderHandler) GetSearchSuggestions(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(result)
 }
 
+func (h *FinderHandler) FindProductsByMark(c *fiber.Ctx) error {
+	ctx, cancel := context.WithTimeout(c.UserContext(), 3*time.Second)
+	defer cancel()
+
+	mark, sort := c.Params("mark"), c.Query("sort")
+	if !helper.ValidText(mark) || (sort != "" && sort != "cheap" && sort != "expensive") {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "invalid request"})
+	}
+
+	result, err := h.service.FindProductsByMark(ctx, mark, sort, helper.GetPage(c))
+	if err != nil {
+		log.Errorf("Failed to find products by mark (%s): %v", mark, err)
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": internalServerErrorMassage,
+		})
+	}
+	return c.JSON(result) // empty list is 200, not an error
+}
+
 // ---------- articles ----------
 
 func (h *FinderHandler) FindArticleBySlug(c *fiber.Ctx) error {

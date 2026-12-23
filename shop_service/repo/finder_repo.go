@@ -29,6 +29,10 @@ type IFinderRepo interface {
 	CountSearch(ctx context.Context, queryStr, category string, lowPrice,
 					maxPrice uint32) (uint64, error)
 
+	FindProductsByMark(ctx context.Context, mark, sort string,
+		limit, offset uint8) ([]dto.PreviewProductDto, error)
+	CountProductsByMark(ctx context.Context, mark string) (uint64, error)
+
 	GetSearchSuggestions(ctx context.Context, queryStr string) ([]string, error)
 	// article
 	FindArticleBySlug(ctx context.Context, url string) (*dto.ArticleDto, error)

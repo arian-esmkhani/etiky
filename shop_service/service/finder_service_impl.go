@@ -141,6 +141,25 @@ func (s *finderService) GetSearchSuggestions(ctx context.Context, queryStr strin
 	return suggestions, nil
 }
 
+func (s *finderService) FindProductsByMark(ctx context.Context, mark, sort string,
+	page uint8) (dto.PreviewProductRes, error) {
+
+	total, err := s.repo.CountProductsByMark(ctx, mark)
+	if err != nil {
+		return dto.PreviewProductRes{}, err
+	}
+
+	products, err := s.repo.FindProductsByMark(ctx, mark, sort, limitPage, page*limitPage)
+	if err != nil {
+		return dto.PreviewProductRes{}, err
+	}
+
+	return dto.PreviewProductRes{
+		Products: products,
+		HasNext:  helper.HasNext(page, limitPage, uint8(total)),
+	}, nil
+}
+
 func (s *finderService) FindArticleBySlug(ctx context.Context, url string) (*dto.ArticleDto, error) {
 	article, err := s.repo.FindArticleBySlug(ctx, url)
 	if err != nil {

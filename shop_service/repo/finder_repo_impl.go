@@ -507,6 +507,43 @@ func (r *finderRepo) CountSearch(ctx context.Context, queryStr, category string,
 	return count, nil
 }
 
+// Whitelist: user input never reaches ORDER BY
+var markSorts = map[string]string{
+	"":          "p.sales_count DESC",
+	"cheap":     "final_price ASC",
+	"expensive": "final_price DESC",
+}
+
+func (r *finderRepo) FindProductsByMark(ctx context.Context, mark, sort string,
+	limit, offset uint8) ([]dto.PreviewProductDto, error) {
+
+	query := fmt.Sprintf(`
+		SELECT p.id, p.name, p.image_url, p.price, p.discount,
+			(p.price * (100 - p.discount) / 100)::BIGINT AS final_price
+		FROM products p
+		WHERE p.deleted_at IS NULL AND p.count > 0 AND p.mark = $1
+		ORDER BY %s, p.id DESC
+		LIMIT $2 OFFSET $3
+	`, markSorts[sort])
+
+	rows, err := r.db.Query(ctx, query, mark, limit, offset)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query products by mark %s: %w", mark, err)
+	}
+	return pgx.CollectRows(rows, pgx.RowToStructByPos[dto.PreviewProductDto])
+}
+
+func (r *finderRepo) CountProductsByMark(ctx context.Context, mark string) (uint64, error) {
+	var count uint64
+	err := r.db.QueryRow(ctx,
+		`SELECT count(*) FROM products WHERE deleted_at IS NULL AND count > 0 AND mark = $1`,
+		mark).Scan(&count)
+	if err != nil {
+		return 0, fmt.Errorf("failed to count products by mark %s: %w", mark, err)
+	}
+	return count, nil
+}
+
 // article
 // ===================== Queries =====================
 const articleQueryTpl = `

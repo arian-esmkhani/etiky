@@ -19,6 +19,9 @@ type IFinderService interface {
 	SearchProducts(ctx context.Context, queryStr, category string, lowPrice, maxPrice uint32, 
 		page uint8) (dto.PreviewProductRes, error)
 	GetSearchSuggestions(ctx context.Context, queryStr string) ([]string, error)
+
+	FindProductsByMark(ctx context.Context, mark, sort string, page uint8) (dto.PreviewProductRes, error)
+
 	// article
 	FindArticleBySlug(ctx context.Context, url string) (*dto.ArticleDto, error)
 	FindArticleByTitle(ctx context.Context, title string) (*dto.ArticleDto, error)

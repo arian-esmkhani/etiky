@@ -45,6 +45,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	finder.Get("/discount", finderHandler.FindProductsByDiscount)
 	finder.Get("/best-selling", finderHandler.FindBestSellingProducts)
 	finder.Post("/filter", finderHandler.FindCheapestProductsByFilter)
+	finder.Get("/mark/:mark", finderHandler.FindProductsByMark)
 
 	// search
 	finder.Get("/search", finderHandler.SearchProducts)
