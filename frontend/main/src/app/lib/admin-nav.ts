@@ -1,4 +1,4 @@
-import { Bell, ClipboardList, FileText, LayoutDashboard, Package, Percent } from "lucide-react";
+import { Bell, ClipboardList, FileText, LayoutDashboard, Package, Percent, Image } from "lucide-react";
 
 export const ADMIN_HOME = { href: "/admin", label: "داشبورد", icon: LayoutDashboard };
 
@@ -8,4 +8,5 @@ export const ADMIN_SECTIONS = [
     { href: "/admin/article", label: "مقالات", icon: FileText, description: "ایجاد، انتشار و مدیریت مقالات" },
     { href: "/admin/prices", label: "تغییر قیمت", icon: Percent, description: "تغییر گروهی قیمت محصولات با درصد یا مقدار" },
     { href: "/admin/notifications", label: "اعلان‌ها", icon: Bell, description: "ارسال پیام به یک کاربر یا همه کاربران" },
+    { href: "/admin/site", label: "بنر و اسلایدر", icon: Image, description: "تغییر بنر بالای سایت و اسلایدر اصلی" },
 ];

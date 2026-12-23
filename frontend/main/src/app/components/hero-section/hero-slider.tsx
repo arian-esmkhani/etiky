@@ -1,26 +1,30 @@
 'use client'
 
 import { useRouter } from "next/navigation";
-import { heroCardItems } from "../../lib/data";
 import { InfiniteSlider } from "../../ui/carousel";
+import { Slide, siteImage } from "../../lib/site";
 
-export function HeroSlider() {
+export function HeroSlider({ slides }: { slides: Slide[] }) {
     const router = useRouter();
-    
-    const itemsWithNavigation = heroCardItems.map(item => ({
-        ...item,
-        onClick: () => router.push(item.link),
+    if (slides.length === 0) return null;
+
+    const items = slides.map((slide, i) => ({
+        imgSrc: siteImage(slide.image),
+        size: "xl" as const,
+        lazyLoad: i !== 0, // first slide is visible immediately
+        onClick: () => router.push(slide.link),
     }));
 
-    return(
+    return (
         <InfiniteSlider
-        items={itemsWithNavigation}
-        showNavigation={false}
-        dragFree={false}
-        loop={true}
-        autoplay={true}
-        align="center"
-        showDots={true}
-        dotsPosition="inside"/>
+            items={items}
+            showNavigation={false}
+            dragFree={false}
+            loop
+            autoplay
+            align="center"
+            showDots
+            dotsPosition="inside"
+        />
     )
 }

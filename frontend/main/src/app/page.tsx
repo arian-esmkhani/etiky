@@ -8,11 +8,13 @@ import { HexSection } from "./components/hex-section";
 import { SetSlider } from "./components/set-slider";
 import { SuggestedSlider } from "./components/suggested-slider";
 import { TrendSlider } from "./components/trend-slider";
+import { getSiteContent } from "./service/site-server";
 
-export default function Home() {
+export default async function Home() {
+  const { slides } = await getSiteContent();
   return (
     <div>
-      <HeroSection/>
+      <HeroSection slides={slides}/>
       <DiscountSlider/>
       <HexSection/>
       <SuggestedSlider/>

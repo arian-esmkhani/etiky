@@ -5,6 +5,7 @@ import { AuthProvider } from "./ui/auth-provider";
 import '@fontsource/vazirmatn'
 import { AppNav } from "./components/nav";
 import { NotificationProvider } from "./ui/notification-provider";
+import { getSiteContent } from "./service/site-server";
 
 export const metadata: Metadata = {
   title: "فروشگاه اینترنتی اکسسوری",
@@ -14,11 +15,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { banner } = await getSiteContent();
   return (
     <html lang="fa">
       <head>
@@ -27,7 +29,7 @@ export default function RootLayout({
         <ToastProvider>
           <AuthProvider>
             <NotificationProvider>
-              <AppNav/>
+              <AppNav banner={banner}/>
               <main>
                 {children}
               </main>

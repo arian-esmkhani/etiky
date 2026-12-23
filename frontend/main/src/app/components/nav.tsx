@@ -12,6 +12,7 @@ import { useState, useCallback, useEffect } from "react";
 import { useFinder } from '../hooks/use-finder';
 import { ProfileMenu } from "./profile-menu";
 import { NotificationBell } from "./notifications/notification-bell";
+import { Banner } from "../lib/site";
 
 const Routes = [
   { path: '/', label: 'خانه', icon: Home },
@@ -30,7 +31,7 @@ const mobileRoutes = [
   { path: '/best-selling', label: 'پرفروش ترین ها', icon: Dumbbell },
 ];
 
-export function AppNav() {
+export function AppNav({ banner }: { banner: Banner }) {
   const pathname = usePathname();
   const router = useRouter();
   const { isAuthenticated, loading } = useAuthStatus();
@@ -80,7 +81,7 @@ export function AppNav() {
   return (
     <>
       <header className="sticky top-0 z-50 bg-red-100/20 backdrop-blur-lg print:hidden">
-        <HeaderBanner />
+        <HeaderBanner banner={banner} />
         
         <div className="w-full">
           <div className="mx-[0.5em] sm:mx-[1em] xl:mx-[3em] px-[0.1rem] sm:px-4 py-0.5 sm:py-2 
