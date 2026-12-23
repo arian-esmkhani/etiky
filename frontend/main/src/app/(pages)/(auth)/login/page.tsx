@@ -1,16 +1,16 @@
 'use client'
 
 import { Suspense, useState } from "react";
-import { AppButton } from "../ui/button";
-import { AppInput } from "../ui/inpute-lable";
-import { LoginDto } from "../types/data-type";
+import { AppButton } from "@/app/ui/button";
+import { AppInput } from "@/app/ui/inpute-lable";
+import { LoginDto } from "@/app/types/data-type";
 import Image from "next/image";
-import { useAuth } from "../hooks/use-auth";
+import { useAuth } from "@/app/hooks/use-auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useToast } from "../ui/toast";
-import { useAuthStatus } from "../ui/auth-provider";
-import { buildAuthUrl, getSafeRedirect, SIGNUP_PATH } from "../lib/auth";
+import { useToast } from "@/app/ui/toast";
+import { useAuthStatus } from "@/app/ui/auth-provider";
+import { buildAuthUrl, getSafeRedirect, SIGNUP_PATH } from "@/app/lib/auth";
 
 function LoginContent() {
     const toast = useToast();

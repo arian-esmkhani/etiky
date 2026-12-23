@@ -23,7 +23,7 @@ export default async function Home() {
       <TrendSlider/>
       <CheapestSlider/>
       <ArticleSlider title="جدیدترین مقالات" intro={<ArticlesDivider/>}/>
-      <ArticleSlider title="راهنمای خرید" tag="راهنمای خرید"/>
+      <ArticleSlider title="پیشنهادی" tag="پیشنهادی"/>
     </div>
   )
 }

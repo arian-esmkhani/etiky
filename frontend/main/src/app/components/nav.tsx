@@ -18,7 +18,7 @@ const Routes = [
   { path: '/', label: 'خانه', icon: Home },
   { path: '/page/about', label: 'درباره ی ما', icon: Info },
   { path: '/best-selling', label: 'پرفروش ترین ها', icon: Dumbbell },  
-  { path: '/discount', label: 'تخفیفات شگفت انگیز', icon: User },
+  { path: '/discounts', label: 'تخفیفات شگفت انگیز', icon: User },
   { path: '/suggested', label: 'پیشنهاد ما', icon: User },
   { path: '/sets', label: 'اکسسوری ست', icon: User },
 ];

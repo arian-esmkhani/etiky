@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ADMIN_SECTIONS } from "@/app/lib/admin-nav";
-import { DashboardOverview } from "../components/admin/dashboard-overview";
+import { DashboardOverview } from "../../components/admin/dashboard-overview";
 
 export default function AdminDashboardPage() {
     return (

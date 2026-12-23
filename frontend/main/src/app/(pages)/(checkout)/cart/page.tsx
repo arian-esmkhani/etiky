@@ -10,7 +10,7 @@ import { CartDto, CartRes } from '@/app/types/data-type';
 import { useToast } from '@/app/ui/toast';
 import { useAuthGuard } from '@/app/hooks/use-auth-guard';
 import { useRouter } from 'next/navigation';
-import { WishlistSection } from '../components/wishlist/wishlist-section';
+import { WishlistSection } from '@/app/components/wishlist/wishlist-section';
 
 export default function CartPage() {
   const toast = useToast();
