@@ -27,7 +27,7 @@ const mobileRoutes = [
   { path: '/', label: 'خانه', icon: Home },
   { path: '/page/about', label: 'درباره ی ما', icon: Info },
   { path: '/cart', label: 'سبد خرید', icon: ShoppingCart },
-  { path: '/discount', label: 'تخفیفات ویژه', icon: User },
+  { path: '/discounts', label: 'تخفیفات ویژه', icon: User },
   { path: '/best-selling', label: 'پرفروش ترین ها', icon: Dumbbell },
 ];
 
@@ -87,7 +87,6 @@ export function AppNav({ banner }: { banner: Banner }) {
           <div className="mx-[0.5em] sm:mx-[1em] xl:mx-[3em] px-[0.1rem] sm:px-4 py-0.5 sm:py-2 
           flex flex-wrap justify-between">
             <div className="flex items-center gap-3 text-black">
-              {!loading && isAuthenticated && <ProfileMenu />}
               <Link href="/cart" className="hover:text-rose-800 transition-colors mb-1
               hidden md:block">
                 <ShoppingCart size={20}/>
@@ -99,13 +98,13 @@ export function AppNav({ banner }: { banner: Banner }) {
                 </>
               )}
               {!loading && !isAuthenticated && (
-                  <>
-                      <span className="text-gray-600 text-2xl hidden md:block">|</span>
-                      <Link href={buildAuthUrl(LOGIN_PATH, pathname)} className="hover:text-rose-800 transition-colors
-                      font-medium hidden md:block">
-                          ثبت‌نام <span className="text-[0.7rem]">|</span> ورود
-                      </Link>
-                  </>
+                <>
+                  <span className="text-gray-600 text-2xl hidden md:block">|</span>
+                  <Link href={buildAuthUrl(LOGIN_PATH, pathname)} className="hover:text-rose-800 transition-colors
+                  font-medium hidden md:block">
+                    ثبت‌نام <span className="text-[0.7rem]">|</span> ورود
+                  </Link>
+                </>
               )}
             </div>
             <div className="flex items-center gap-3 md:gap-3">
