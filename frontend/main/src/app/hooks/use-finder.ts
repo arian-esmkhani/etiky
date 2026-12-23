@@ -63,6 +63,14 @@ export const useFinder = () => {
         }
     }, []);
 
+    const getByMark = useCallback(async (mark: string, sort: string, page: number) => {
+        try {
+            return await finderService.FindByMark(mark, sort, page);
+        } catch {
+            throw new Error('خطا در دریافت محصولات');
+        }
+    }, []);
+
     const getByDiscount = useCallback(async (category?: string, page?: number): Promise<PreviewProductRes | null> => {
         setLoading(true);
         setError(null);
@@ -245,6 +253,7 @@ export const useFinder = () => {
         error,
         getCheapest,
         getBestSelling,
+        getByMark,
         getByDiscount,
         getCheapestProductsByFilter,
         searchProducts,

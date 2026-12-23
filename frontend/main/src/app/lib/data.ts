@@ -6,18 +6,22 @@ const coachNames = [
 ];
 
 export const markImg = [
-  { img: "/versace.webp", link: "/products/ورساچه" },
-  { img: "/hablot.webp", link: "/products/هابلوت" },
-  { img: "/rolex.webp", link: "/products/رولکس" },
-  { img: "/omega.webp", link: "/products/اومگا" },
-  { img: "/klibs.webp", link: "/products/تل سر" },
-  { img: "/charm.webp", link: "/products/دست بند چرم" },
-  { img: "/avis.webp", link: "/products/جاکلیدی" },
-  { img: "/walar.webp", link: "/products/ساعت" },
-  { img: "/felezy.webp", link: "/products/دست بند استیل" },
-  { img: "/golsar.webp", link: "/products/گل سر" },
-  { img: "/gooshvare.webp", link: "/products/گوشواره" },
-  { img: "/kelibs.webp", link: "/products/کلیبس" },
+  { img: "/versace.webp", link: "/mark//products/ورساچه" },
+  { img: "/hablot.webp", link: "/mark//products/هابلوت" },
+  { img: "/rolex.webp", link: "/mark//products/رولکس" },
+  { img: "/omega.webp", link: "/mark//products/اومگا" },
+  { img: "/versace.webp", link: "/mark/ورساچه" },
+  { img: "/hablot.webp", link: "/mark/هابلوت" },
+  { img: "/rolex.webp", link: "/mark/رولکس" },
+  { img: "/omega.webp", link: "/mark/اومگا" },
+  { img: "/versace.webp", link: "/mark//products/ورساچه" },
+  { img: "/hablot.webp", link: "/mark//products/هابلوت" },
+  { img: "/rolex.webp", link: "/mark//products/رولکس" },
+  { img: "/omega.webp", link: "/mark//products/اومگا" },
+  { img: "/versace.webp", link: "/mark/ورساچه" },
+  { img: "/hablot.webp", link: "/mark/هابلوت" },
+  { img: "/rolex.webp", link: "/mark/رولکس" },
+  { img: "/omega.webp", link: "/mark/اومگا" },
 ];
 
 export const heroImg = [

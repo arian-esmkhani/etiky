@@ -22,6 +22,13 @@ export const finderService = {
         return response.json();
     },
 
+    async FindByMark(mark: string, sort: string, page: number): Promise<PreviewProductRes> {
+        const query = new URLSearchParams({ sort, page: String(page) });
+        const response = await fetch(`/api/finder/mark/${encodeURIComponent(mark)}?${query}`);
+        checkFinderResponse(response);
+        return response.json();
+    },
+
     async FindProductsByDiscount(category?: string, page?: number): Promise<PreviewProductRes> {
         const url = new URL(`/api/finder/discount`, window.location.origin);
         if (category) url.searchParams.append('category', category);
