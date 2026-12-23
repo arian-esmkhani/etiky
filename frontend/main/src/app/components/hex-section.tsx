@@ -1,33 +1,15 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CATEGORIES, categoryPath } from "@/app/lib/categories";
 
-const muscleGroups = [
-  { id: 1, title: "زیورالات مو", img: "/hireasestory.webp" },
-  { id: 2, title: "ست", img: "/setcategoory.webp" },
-  { id: 3, title: "ساعت", img: "/watchcategory.webp" },
-  { id: 4, title: "گردن‌بند", img: "/gardanbandcategoory.webp" },
-  { id: 5, title: "انگشتر", img: "/angoshtarcategoory.webp" },
-  { id: 6, title: "گوشواره", img: "/gooshcategory.webp" },
-  { id: 7, title: "دست‌بند", img: "/dastbandkategoory.webp" },
-  { id: 8, title: "آویز", img: "/aviscategoory.webp" },
-];
+
 
 export function HexSection() {
   const [hoveredId, setHoveredId] = useState<number | null>(null);
   const router = useRouter();
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
 
   return (
     <section className="pt-8 sm:py-8">
@@ -44,7 +26,7 @@ export function HexSection() {
         </div>
 
         <div className="grid grid-cols-4 gap-1 sm:gap-4">
-          {muscleGroups.map((group, index) => {
+          {CATEGORIES.map((group, index) => {
             const isHovered = hoveredId === group.id;
             return (
               <motion.div
@@ -52,21 +34,12 @@ export function HexSection() {
                 className="flex flex-col items-center cursor-pointer"
                 initial={{ opacity: 0, scale: 0.8, y: 30 }}
                 whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.14 }}
-                viewport={{ 
-                  once: true,
-                  amount: isMobile ? 0.9 : 0.1,
-                  margin: isMobile ? "-200px 0px" : "0px"
-                }}
+                transition={{ duration: 0.6, delay: index * 0.12 }}
+                // Each card animates once it has scrolled well into the screen
+                viewport={{ once: true, amount: 0.5, margin: "0px 0px -25% 0px" }}
                 onMouseEnter={() => setHoveredId(group.id)}
                 onMouseLeave={() => setHoveredId(null)}
-                onClick={() => {
-                  if (group.title === "ست") {
-                    router.push("/products/sets");
-                  } else {
-                    router.push(`/products/${encodeURIComponent(group.title)}`);
-                  }
-                }}
+                onClick={() => router.push(categoryPath(group.slug))}
               >
                 <motion.div
                   className="relative w-23 h-23 sm:w-36 sm:h-36 md:w-44 md:h-44"

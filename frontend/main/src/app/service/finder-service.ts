@@ -52,6 +52,9 @@ export const finderService = {
             body: JSON.stringify(filter),
         });
 
+        // 204 = empty category, not an error
+        if (response.status === 204) return { products: [], has_next: false };
+
         checkFinderResponse(response);
 
         return response.json();

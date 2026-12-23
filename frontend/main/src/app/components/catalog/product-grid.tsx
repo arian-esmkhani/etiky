@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useFinder } from "@/app/hooks/use-finder";
-import { PreviewProductDto } from "@/app/types/data-type";
+import { PreviewProductDto, PreviewProductRes } from "@/app/types/data-type";
 import { Card } from "@/app/ui/card";
 import { useToast } from "@/app/ui/toast";
 
-export function MarkProducts({ mark, sort }: { mark: string; sort: string }) {
+// load must be memoized (useCallback)
+interface ProductGridProps {
+    load: (page: number) => Promise<PreviewProductRes | null>;
+}
+
+export function ProductGrid({ load }: ProductGridProps) {
     const router = useRouter();
     const toast = useToast();
-    const { getByMark } = useFinder();
     const [products, setProducts] = useState<PreviewProductDto[]>([]);
     const [page, setPage] = useState(0);
     const [hasNext, setHasNext] = useState(false);
@@ -19,12 +22,12 @@ export function MarkProducts({ mark, sort }: { mark: string; sort: string }) {
 
     useEffect(() => {
         let active = true;
-        getByMark(mark, sort, page)
+        load(page)
             .then((res) => {
                 if (!active) return;
-                const next = res.products ?? [];
+                const next = res?.products ?? [];
                 setProducts((prev) => (page === 0 ? next : [...prev, ...next]));
-                setHasNext(res.has_next);
+                setHasNext(res?.has_next ?? false);
                 setLoading(false);
             })
             .catch((err: Error) => {
@@ -34,7 +37,7 @@ export function MarkProducts({ mark, sort }: { mark: string; sort: string }) {
                 setLoading(false);
             });
         return () => { active = false; };
-    }, [getByMark, mark, sort, page, toast]);
+    }, [load, page, toast]);
 
     // Infinite scroll
     useEffect(() => {
