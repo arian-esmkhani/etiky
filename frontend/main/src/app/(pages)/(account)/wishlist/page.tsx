@@ -8,6 +8,7 @@ import { WishlistItem } from "@/app/components/wishlist/wishlist-item";
 import { Pagination } from "@/app/ui/pagination";
 import { useToast } from "@/app/ui/toast";
 import { PreviewProductRes } from "@/app/types/data-type";
+import { RecommendationSlider } from "@/app/components/recommendation-slider";
 
 export default function WishlistPage() {
     const toast = useToast();
@@ -68,6 +69,7 @@ export default function WishlistPage() {
                         onChange={(page) => setQuery({ page })} />
                 </>
             )}
+            {data && <RecommendationSlider productIds={products.map((p) => p.id)} title="شاید بپسندید" />}
         </div>
     );
 }

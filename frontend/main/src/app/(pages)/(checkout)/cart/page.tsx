@@ -11,6 +11,7 @@ import { useToast } from '@/app/ui/toast';
 import { useAuthGuard } from '@/app/hooks/use-auth-guard';
 import { useRouter } from 'next/navigation';
 import { WishlistSection } from '@/app/components/wishlist/wishlist-section';
+import { RecommendationSlider } from '@/app/components/recommendation-slider';
 
 export default function CartPage() {
   const toast = useToast();
@@ -99,6 +100,7 @@ export default function CartPage() {
         </div>
         <div className="max-w-6xl mx-auto px-4 md:px-6 pb-28 md:pb-8">
           <WishlistSection />
+          {cart && <RecommendationSlider productIds={[]} title="پیشنهاد ما" />}
         </div>
       </>
     );
@@ -265,6 +267,7 @@ export default function CartPage() {
           </div>
         </div>
         <WishlistSection />
+        <RecommendationSlider productIds={cart.cart.map((i) => i.product_id)} title="شاید بپسندید" />
       </div>
     </div>
   );
