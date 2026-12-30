@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "../ui/toast";
 import { useAuthStatus } from "../ui/auth-provider";
-import { buildAuthUrl, isUnauthorized, LOGIN_PATH, OutOfStockError } from "../lib/auth";
+import { ADMIN_LOGIN_PATH, buildAuthUrl, isUnauthorized, LOGIN_PATH, OutOfStockError } from "../lib/auth";
 
 /**
  * Sends the user to login and remembers the current page.
@@ -14,7 +14,9 @@ export const useAuthGuard = () => {
     const { setAuthenticated } = useAuthStatus();
 
     const redirectToLogin = useCallback((replace = false) => {
-        const url = buildAuthUrl(LOGIN_PATH, window.location.pathname + window.location.search);
+        const path = window.location.pathname;
+        const login = path.startsWith("/admin") ? ADMIN_LOGIN_PATH : LOGIN_PATH;
+        const url = buildAuthUrl(login, path + window.location.search);
         if (replace) router.replace(url);
         else router.push(url);
     }, [router]);

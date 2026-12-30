@@ -1,97 +1,32 @@
-import { LoginDto, AuthResponse, LoginResponse } from '../types/data-type';
+import { AuthResponse, LoginDto, LoginResponse, OtpRes } from "../types/data-type";
+
+async function post<T>(path: string, body?: unknown): Promise<T> {
+    const response = await fetch(`/api${path}`, {
+        method: "POST",
+        credentials: "include",
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await response.json().catch(() => ({}));
+
+    // A code is already active: not an error, just continue with the remaining time
+    if (response.ok || (response.status === 429 && data.retry_after)) return data as T;
+
+    const types: Record<number, string> = {
+        400: "VALIDATION_ERROR", 401: "INVALID_PASSWORD", 403: "FORBIDDEN",
+        409: "CONFLICT_ERROR", 429: "RATE_LIMIT_EXCEEDED", 500: "INTERNAL_SERVER_ERROR",
+    };
+    throw { type: types[response.status] ?? "UNKNOWN_ERROR" };
+}
 
 export const userService = {
-
-    async signup(number: string, password: string): Promise<AuthResponse> {
-        const url = new URL(`/api/auth/signup`, window.location.origin);
-        const body: LoginDto = { number, password };
-
-        const response = await fetch(url.toString(), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-        });
-
-        checkUserResponse(response);
-
-        return response.json();
-    },
-
-    async adminSignup(number: string, password: string): Promise<AuthResponse> {
-        const url = new URL(`/api/admin/signup`, window.location.origin);
-        const body: LoginDto = { number, password };
-
-        const response = await fetch(url.toString(), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-        });
-
-        checkUserResponse(response);
-
-        return response.json();
-    },
-
-    async login(number: string, password: string): Promise<LoginResponse> {
-        const url = new URL(`/api/auth/login`, window.location.origin);
-        const body: LoginDto = { number, password };
-
-        const response = await fetch(url.toString(), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-            credentials: 'include',
-        });
-
-        checkUserResponse(response);
-
-        return response.json();
-    },
-
-    async logout(): Promise<AuthResponse> {
-        const url = new URL(`/api/auth/logout`, window.location.origin);
-
-        const response = await fetch(url.toString(), {
-            method: 'POST',
-            credentials: 'include',
-        });
-
-        checkUserResponse(response);
-
-        return response.json();
-    },
+    requestOtp: (number: string) => post<OtpRes>("/auth/otp", { number }),
+    verifyOtp: (number: string, code: string, remember: boolean) =>
+        post<LoginResponse>("/auth/otp/verify", { number, code, remember }),
+    adminLogin: (data: LoginDto) => post<LoginResponse>("/auth/admin/login", data),
+    forgotPassword: (number: string) => post<OtpRes>("/auth/admin/forgot", { number }),
+    resetPassword: (number: string, code: string, password: string) =>
+        post<AuthResponse>("/auth/admin/reset", { number, code, password }),
+    createAdmin: (data: LoginDto) => post<AuthResponse>("/admin/signup", data),
+    logout: () => post<AuthResponse>("/auth/logout"),
 };
-
-// Helper function to handle user-related API errors
-function checkUserResponse(response: Response): void {
-    if (response.status === 204) {
-        throw {
-            type: 'NO_CONTENT'
-        };
-    }
-
-    if (!response.ok) {
-        switch (response.status) {
-            case 400:
-                throw {
-                    type: 'VALIDATION_ERROR'
-                };
-            case 401:
-                throw {
-                    type: 'INVALID_PASSWORD'
-                };
-            case 409:
-                throw {
-                    type: 'CONFLICT_ERROR'
-                };
-            case 500:
-                throw {
-                    type: 'INTERNAL_SERVER_ERROR'
-                };
-            default:
-                throw {
-                    type: 'UNKNOWN_ERROR'
-                };
-        }
-    }
-}

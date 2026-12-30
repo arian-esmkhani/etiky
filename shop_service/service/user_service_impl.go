@@ -1,103 +1,93 @@
 package service
 
 import (
+	"context"
+	"errors"
 	"fiber-app/dto"
 	"fiber-app/helper"
 	"fiber-app/repo"
-	"context"
-	"errors"
-
-	"github.com/gofiber/fiber/v2/log"
 )
 
+var ErrBadCredentials = errors.New("invalid number or password")
+
 type UserService struct {
-	user       repo.IUserRepo
-	jwt *helper.JWT
+	user repo.IUserRepo
+	otp  *OTPService
+	jwt  *helper.JWT
 }
 
-func NewUserService(user repo.IUserRepo, jwt *helper.JWT) IUserService {
-	return &UserService{
-		user: user,
-		jwt: jwt,
-	}
+func NewUserService(user repo.IUserRepo, otp *OTPService, jwt *helper.JWT) IUserService {
+	return &UserService{user: user, otp: otp, jwt: jwt}
 }
 
-func (s *UserService) CreateUser(ctx context.Context, loginData dto.LoginDto) error {
-	hashedPass, err := helper.HashPassword(loginData.Password)
-	if err != nil {
-		log.Errorf("Failed to hash password for '%s': %v", loginData.Number, err)
-		return err
-	}
-
-	exist, err := s.user.IsUserExist(ctx, loginData.Number)
-	if err != nil {
-		log.Errorf("Failed to check user existence for '%s': %v", loginData.Number, err)
-		return err
-	}
-
-	if exist {
-		log.Warnf("User creation failed: number '%s' already exists", loginData.Number)
-		return errors.New("user already exists")
-	}
-
-	err = s.user.CreateUser(ctx, loginData.Number, hashedPass)
-	if err != nil {
-		log.Errorf("Failed to create user '%s': %v", loginData.Number, err)
-		return err
-	}
-
-	return nil
+func (s *UserService) RequestOTP(ctx context.Context, number string) (int, error) {
+	
+	return s.otp.Send(ctx, number, purposeLogin)
 }
 
-func (s *UserService) CreateAdminUser(ctx context.Context, loginData dto.LoginDto) error {
-	hashedPass, err := helper.HashPassword(loginData.Password)
-	if err != nil {
-		log.Errorf("Failed to hash password for admin '%s': %v", loginData.Number, err)
-		return err
-	}
-
-	exist, err := s.user.IsUserExist(ctx, loginData.Number)
-	if err != nil {
-		log.Errorf("Failed to check admin user existence for '%s': %v", loginData.Number, err)
-		return err
-	}
-
-	if exist {
-		log.Warnf("Admin user creation failed: number '%s' already exists", loginData.Number)
-		return errors.New("admin user already exists")
-	}
-
-	err = s.user.CreateAdminUser(ctx, loginData.Number, hashedPass)
-	if err != nil {
-		log.Errorf("Failed to create admin user '%s': %v", loginData.Number, err)
-		return err
-	}
-
-	return nil
-}
-
-func (s *UserService) Login(ctx context.Context, loginData dto.LoginDto) (string, error) {
-	id, hashedPass, role, err := s.user.FindUserByNumber(ctx, loginData.Number)
-	if err != nil {
-		if err.Error() == "user not found" {
-			log.Errorf("Failed to find user '%s': %v", loginData.Number, err)
-			return "", errors.New("user not found")
-		}
-		log.Errorf("Failed to find user by name '%s': %v", loginData.Number, err)
+// VerifyOTP always issues a customer token: admin access requires the password.
+func (s *UserService) VerifyOTP(ctx context.Context, number, code string, remember bool) (string, error) {
+	if err := s.otp.Verify(ctx, number, purposeLogin, code); err != nil {
 		return "", err
 	}
-
-	err = helper.ComparePassword(hashedPass, loginData.Password)
+	id, active, err := s.user.FindOrCreate(ctx, number)
 	if err != nil {
-		log.Warnf("Login failed: invalid password for user '%s'", loginData.Number)
-		return  "", errors.New("invalid password")
+		return "", err
 	}
+	if !active {
+		return "", ErrBadCredentials
+	}
+	ttl := helper.SessionTTL
+	if remember {
+		ttl = helper.RememberTTL
+	}
+	return s.jwt.GenerateAccessToken(id, "customer", ttl)
+}
 
-	accessToken, err := s.jwt.GenerateAccessToken(id, role)
+func (s *UserService) AdminLogin(ctx context.Context, login dto.LoginDto) (string, error) {
+	id, hash, role, err := s.user.FindUserByNumber(ctx, login.Number)
+	if errors.Is(err, repo.ErrUserNotFound) {
+		return "", ErrBadCredentials
+	}
 	if err != nil {
-		log.Errorf("Failed to generate access token for user '%s': %v", loginData.Number, err)
-		return "", errors.New("failed to generate access token")
+		return "", err
 	}
+	if role != "admin" || helper.ComparePassword(hash, login.Password) != nil {
+		return "", ErrBadCredentials
+	}
+	return s.jwt.GenerateAccessToken(id, role, helper.SessionTTL)
+}
 
-	return accessToken, nil
+// ForgotPassword answers the same way for every number, so admins cannot be discovered.
+func (s *UserService) ForgotPassword(ctx context.Context, number string) error {
+	_, _, role, err := s.user.FindUserByNumber(ctx, number)
+	if errors.Is(err, repo.ErrUserNotFound) || (err == nil && role != "admin") {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := s.otp.Send(ctx, number, purposeReset); err != nil && !errors.Is(err, ErrOTPCooldown) {
+		return err
+	}
+	return nil
+}
+
+func (s *UserService) ResetPassword(ctx context.Context, number, code, password string) error {
+	if err := s.otp.Verify(ctx, number, purposeReset, code); err != nil {
+		return err
+	}
+	hash, err := helper.HashPassword(password)
+	if err != nil {
+		return err
+	}
+	return s.user.UpdateAdminPassword(ctx, number, hash)
+}
+
+func (s *UserService) CreateAdminUser(ctx context.Context, login dto.LoginDto) error {
+	hash, err := helper.HashPassword(login.Password)
+	if err != nil {
+		return err
+	}
+	return s.user.CreateAdminUser(ctx, login.Number, hash)
 }

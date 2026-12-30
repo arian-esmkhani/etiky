@@ -139,6 +139,10 @@ export interface LoginResponse {
     success: boolean;
 }
 
+export interface OtpRes {
+    retry_after: number;
+}
+
 export type ProductVariant = 'women' | 'men' | 'set';
 
 export interface VariantDto {

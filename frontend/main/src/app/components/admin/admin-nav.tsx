@@ -9,6 +9,7 @@ const LINKS = [ADMIN_HOME, ...ADMIN_SECTIONS];
 
 export function AdminNav() {
     const pathname = usePathname();
+    if (pathname === "/admin/login" || pathname === "/admin/forgot-password") return null;
 
     return (
         <nav className="max-w-5xl mx-auto px-3">

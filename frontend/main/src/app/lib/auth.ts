@@ -1,9 +1,10 @@
 import { ApiError } from "../types/api-type";
 
 export const LOGIN_PATH = "/login";
-export const SIGNUP_PATH = "/signup";
+export const ADMIN_LOGIN_PATH = "/admin/login";
+export const ADMIN_FORGOT_PATH = "/admin/forgot-password";
 
-const AUTH_PAGES = [LOGIN_PATH, SIGNUP_PATH];
+const AUTH_PAGES = [LOGIN_PATH, ADMIN_LOGIN_PATH, ADMIN_FORGOT_PATH];
 
 // Lets pages detect 401 after hooks convert ApiError into a Persian Error
 export class UnauthorizedError extends Error {

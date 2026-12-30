@@ -102,7 +102,7 @@ export function AppNav({ banner }: { banner: Banner }) {
                   <span className="text-gray-600 text-2xl hidden md:block">|</span>
                   <Link href={buildAuthUrl(LOGIN_PATH, pathname)} className="hover:text-rose-800 transition-colors
                   font-medium hidden md:block">
-                    ثبت‌نام <span className="text-[0.7rem]">|</span> ورود
+                    ورود
                   </Link>
                 </>
               )}
