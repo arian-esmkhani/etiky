@@ -157,7 +157,7 @@ func (h *UserHandler) CreateAdminUser(c *fiber.Ctx) error {
 }
 
 func (h *UserHandler) CheckAuth(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{"authenticated": true})
+	return c.JSON(fiber.Map{"authenticated": true, "role": c.Locals("role")})
 }
 
 func (h *UserHandler) Logout(c *fiber.Ctx) error {
