@@ -16,6 +16,7 @@ import {
     ProductFormValues,
     productToFormValues,
 } from "@/app/lib/product-form-data";
+import { ProductReviewManager } from "@/app/components/admin/product-review-manager";
 
 type Mode = 'list' | 'view' | 'create' | 'edit';
 
@@ -212,6 +213,7 @@ export default function AdminProductPage() {
                         onToggleDeleted={handleToggleDeleted}
                         onDelete={handleDelete}
                     />
+                    <ProductReviewManager key={`review-${product.id}`} productId={product.id} />
                     {!product.is_deleted && (
                         <>
                             <ProductGallery

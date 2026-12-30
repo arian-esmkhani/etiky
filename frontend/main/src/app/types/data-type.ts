@@ -413,3 +413,32 @@ export interface ArticlePreviewDto {
     img_url: string;
     published_at: string;
 }
+
+export interface Review {
+    id: number;
+    author: string;
+    is_store: boolean;
+    body: string;
+    created_at: string;
+}
+
+export interface ProductReviews {
+    summary: string;
+    reviews: Review[] | null;
+}
+
+export interface AdminReview {
+    id: number;
+    product_id: number;
+    product_name: string;
+    number: string;
+    is_store: boolean;
+    body: string;
+    approved: boolean;
+    created_at: string;
+}
+
+export interface AdminReviewList {
+    reviews: AdminReview[] | null;
+    has_next: boolean;
+}

@@ -18,6 +18,7 @@ import { ShippedPhotos } from "@/app/components/product/shipped-photos";
 import { WishlistButton } from "@/app/components/wishlist/wishlist-button";
 import { StockAlertButton } from "@/app/components/notifications/stock-alert-button";
 import { RecommendationSlider } from "@/app/components/recommendation-slider";
+import { ReviewSection } from "@/app/components/review/review-section";
 
 const GUARANTEES = [
     { icon: Truck, label: "ارسال رایگان" },
@@ -201,6 +202,7 @@ export default function ProductDetailPage() {
                 </div>
             </div>
             <ShippedPhotos name={product.name} images={product.shipped_images ?? []} />
+            <ReviewSection key={`review-${product.id}`} productId={product.id} />
             <RecommendationSlider key={product.id} productIds={[product.id]}
             tags={product.tags ?? []} title="محصولات مرتبط" />
         </div>
