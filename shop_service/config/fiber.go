@@ -1,6 +1,8 @@
 package config
 
 import (
+	"os"
+	"strings"
 	"time"
 
 	"github.com/bytedance/sonic"
@@ -31,8 +33,19 @@ func SetupFiber() *fiber.App {
 		AppName:               "etiky",
 		StreamRequestBody:     false,
 		UnescapePath:          true, // Decode non-ASCII (Persian) slugs in route params
+		ProxyHeader:             envOr("PROXY_HEADER", fiber.HeaderXForwardedFor),
+		EnableTrustedProxyCheck: true,
+		TrustedProxies:          strings.Split(envOr("TRUSTED_PROXIES", "127.0.0.1"), ","),
+		EnableIPValidation:      true,
 	})
 	
 	App = app
 	return app
+}
+
+func envOr(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
 }

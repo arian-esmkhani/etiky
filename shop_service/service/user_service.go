@@ -1,12 +1,15 @@
 package service
 
 import (
-	"fiber-app/dto"
 	"context"
+	"fiber-app/dto"
 )
 
 type IUserService interface {
-	CreateUser(ctx context.Context, loginData dto.LoginDto) error
-	CreateAdminUser(ctx context.Context, loginData dto.LoginDto) error
-	Login(ctx context.Context, loginData dto.LoginDto) (string, error)
+	RequestOTP(ctx context.Context, number string) (int, error)
+	VerifyOTP(ctx context.Context, number, code string, remember bool) (string, error)
+	AdminLogin(ctx context.Context, login dto.LoginDto) (string, error)
+	ForgotPassword(ctx context.Context, number string) error
+	ResetPassword(ctx context.Context, number, code, password string) error
+	CreateAdminUser(ctx context.Context, login dto.LoginDto) error
 }

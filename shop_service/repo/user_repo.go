@@ -1,11 +1,18 @@
 package repo
 
-import "context"
+import (
+	"context"
+	"errors"
+)
 
-// IUserRepo defines the interface for user data access operations.
+var (
+	ErrUserNotFound = errors.New("user not found")
+	ErrUserExists   = errors.New("admin already exists")
+)
+
 type IUserRepo interface {
-	CreateUser(ctx context.Context, number, password string) error
+	FindOrCreate(ctx context.Context, number string) (id uint64, active bool, err error)
+	FindUserByNumber(ctx context.Context, number string) (id uint64, password, role string, err error)
 	CreateAdminUser(ctx context.Context, number, password string) error
-	IsUserExist(ctx context.Context, number string) (bool, error)
-	FindUserByNumber(ctx context.Context, number string) (uint64, string, string, error)
+	UpdateAdminPassword(ctx context.Context, number, password string) error
 }

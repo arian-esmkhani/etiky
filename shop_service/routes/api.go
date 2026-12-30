@@ -56,9 +56,13 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	finder.Get("/articles/slug/:slug", finderHandler.FindArticleBySlug)
 
 	// Auth routes
-	auth := api.Group("/auth", middleware.DefaultLimiter())
-	auth.Post("/signup", userHandler.CreateUser)
-	auth.Post("/login", userHandler.Login)
+	auth := api.Group("/auth")
+	limit := middleware.AuthLimiter()
+	auth.Post("/otp", limit, userHandler.RequestOTP)
+	auth.Post("/otp/verify", limit, userHandler.VerifyOTP)
+	auth.Post("/admin/login", limit, userHandler.AdminLogin)
+	auth.Post("/admin/forgot", limit, userHandler.ForgotPassword)
+	auth.Post("/admin/reset", limit, userHandler.ResetPassword)
 	auth.Get("/check", middleware.Auth(jwt), userHandler.CheckAuth)
 	auth.Post("/logout", userHandler.Logout)
 

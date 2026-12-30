@@ -28,25 +28,26 @@ func NewJWT(cfg Config) *JWT {
 	return &JWT{cfg: cfg}
 }
 
-func (j *JWT) GenerateAccessToken(userId uint64,
-	role string) (string, error) {
+const (
+	SessionTTL  = 24 * time.Hour
+	RememberTTL = 365 * 24 * time.Hour
+)
+
+func (j *JWT) GenerateAccessToken(userId uint64, role string, ttl time.Duration) (string, error) {
 	claims := Claims{
 		UserId: userId,
 		Role:   role,
 		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(accessTTL)),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(ttl)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			Issuer:    j.cfg.Issuer,
 		},
 	}
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	tokenStr, err := token.SignedString(j.cfg.AccessSecret)
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(j.cfg.AccessSecret)
 	if err != nil {
-		log.Errorf("GenerateAccessToken error for user %s: %v", userId, err)
-		return "", err
+		log.Errorf("GenerateAccessToken error for user %d: %v", userId, err)
 	}
-	
-	return tokenStr, nil
+	return token, err
 }
 
 func (j *JWT) ParseAccessToken(tokenStr string) (*Claims, error) {

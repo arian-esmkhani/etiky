@@ -16,3 +16,12 @@ func DefaultLimiter() fiber.Handler {
 		},
 	})
 }
+
+// AuthLimiter protects SMS credit and passwords from abuse.
+func AuthLimiter() fiber.Handler {
+	return limiter.New(limiter.Config{
+		Max:          15,
+		Expiration:   10 * time.Minute,
+		KeyGenerator: func(c *fiber.Ctx) string { return c.IP() },
+	})
+}

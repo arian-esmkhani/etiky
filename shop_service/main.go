@@ -64,7 +64,9 @@ func main() {
 	cartRepo 	   := repo.NewCartRepo(db)
 	sliderService  := service.NewSliderService(sliderRepo)
 	finderService  := service.NewFinderService(finderRepo)
-	userService	   := service.NewUserService(userRepo, jwt)
+	otpService := service.NewOTPService(repo.NewOTPRepo(db),
+	helper.NewAsanak(config.LoadAsanak()), []byte(os.Getenv("OTP_SECRET")))
+	userService := service.NewUserService(userRepo, otpService, jwt)
 	productService := service.NewProductService(productRepo)
 	cartService    := service.NewCartService(cartRepo)
 	sliderHandler  := handler.NewSliderHandler(sliderService)
