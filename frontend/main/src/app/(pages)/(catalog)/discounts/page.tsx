@@ -3,6 +3,7 @@
 import { useFinder } from "@/app/hooks/use-finder";
 import { PreviewProductDto } from "@/app/types/data-type";
 import { Card } from "@/app/ui/card";
+import { CountdownTimer } from "@/app/ui/countdown-timer";
 import SingleChipFilter from "@/app/ui/single-chip-filter";
 import { useToast } from "@/app/ui/toast";
 import { useRouter } from "next/navigation";
@@ -153,6 +154,11 @@ export default function DiscountPage() {
                     />
                 </div>
                 <div className="lg:flex-1">
+                    <div dir="rtl" className="flex items-center justify-between gap-3 mx-1 mb-4 px-4 py-3
+                    rounded-2xl bg-[rgb(217,47,74)] text-white">
+                        <span className="text-sm sm:text-base font-bold">فرصت تخفیف رو به پایان است</span>
+                        <CountdownTimer />
+                    </div>
                     <div className="mb-8 hidden lg:block">
                         <h1 className="text-3xl font-bold 
                         text-[rgb(217,47,74)] mb-2 text-right">

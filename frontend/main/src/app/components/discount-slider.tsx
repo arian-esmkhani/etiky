@@ -7,6 +7,7 @@ import { useSlider } from "../hooks/use-slider";
 import { useEffect, useMemo, useState } from "react";
 import { PreviewProductDto } from "../types/data-type";
 import { useRouter } from "next/navigation";
+import { CountdownTimer } from "../ui/countdown-timer";
 
 export function DiscountSlider() {
     const [cards, setCards] = useState<PreviewProductDto[]>([])
@@ -75,6 +76,7 @@ export function DiscountSlider() {
                         priority
                         className="mt-2 mr-3 md:hidden"
                     />
+                    <CountdownTimer className="mt-3 mr-2 sm:mr-5 text-white" />
                     <MoreNav 
                         className="mt-4 mr-1 sm:mr-9" 
                         onClick={() => router.push('/discounts')} 
