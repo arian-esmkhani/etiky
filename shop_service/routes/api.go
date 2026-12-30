@@ -17,7 +17,7 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	orderHandler *handler.OrderHandler, wishlistHandler *handler.WishlistHandler,
 	dashboardHandler *handler.DashboardHandler, notificationHandler *handler.NotificationHandler,
 	stockAlertHandler *handler.StockAlertHandler, siteHandler *handler.SiteHandler,
-	jwt *helper.JWT) {
+	reviewHandler *handler.ReviewHandler, jwt *helper.JWT) {
 
 	api := app.Group("/api",
 		middleware.Compression(),
@@ -102,6 +102,16 @@ func SetupAPIRoutes(app *fiber.App, sliderHandler *handler.SliderHandler,
 	admin.Post("/site/slides", siteHandler.AddSlide)
 	admin.Patch("/site/slides/:id", siteHandler.UpdateSlide)
 	admin.Delete("/site/slides/:id", siteHandler.DeleteSlide)
+	admin.Get("/review", reviewHandler.List)
+	admin.Patch("/review/:id/approve", reviewHandler.Approve)
+	admin.Delete("/review/:id", reviewHandler.Delete)
+	admin.Post("/review/product/:id", reviewHandler.CreateStore)
+	admin.Put("/review/product/:id/summary", reviewHandler.SaveSummary)
+
+	review := api.Group("/review", middleware.DefaultLimiter())
+	review.Get("/product/:id", reviewHandler.ForProduct)
+	review.Get("/eligibility", middleware.Auth(jwt), reviewHandler.Eligibility)
+	review.Post("/:id", middleware.Auth(jwt), reviewHandler.Create)
 
 	address := api.Group("/address", middleware.Auth(jwt), middleware.DefaultLimiter())
 	address.Get("", orderHandler.GetAddress)

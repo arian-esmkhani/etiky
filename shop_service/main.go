@@ -102,6 +102,7 @@ func main() {
 	notificationHandler := handler.NewNotificationHandler(notificationService, pushConfig)
 	stockAlertService := service.NewStockAlertService(repo.NewStockAlertRepo(db))
 	stockAlertHandler := handler.NewStockAlertHandler(stockAlertService)
+	reviewHandler := handler.NewReviewHandler(service.NewReviewService(repo.NewReviewRepo(db)))
 
 	siteRepo, err := repo.NewSiteRepo()
 	if err != nil {
@@ -112,7 +113,8 @@ func main() {
 	// Register all API routes with the configured handler
 	routes.SetupAPIRoutes(app, sliderHandler, finderHandler, userHandler, productHandler,
 		cartHandler, paymentHandler, articleHandler, orderHandler, wishlistHandler,
-		dashboardHandler, notificationHandler, stockAlertHandler, siteHandler, jwt)
+		dashboardHandler, notificationHandler, stockAlertHandler, siteHandler, reviewHandler, 
+		jwt)
 
     // Expose Prometheus-style metrics endpoint
     app.Get("/metrics", monitor.New(monitor.Config{
